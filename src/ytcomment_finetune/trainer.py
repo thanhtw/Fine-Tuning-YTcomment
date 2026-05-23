@@ -20,6 +20,7 @@ from ytcomment_finetune.comparison import save_model_comparison
 from ytcomment_finetune.config import AppConfig
 from ytcomment_finetune.data import build_dataset, build_label_encoder, load_examples
 from ytcomment_finetune.lexicon import run_corpus_baseline
+from ytcomment_finetune.openai_prompting import run_openai_prompting
 from ytcomment_finetune.reporting import build_dataset_summary, save_report, slugify_model_name, summarize_numeric
 from ytcomment_finetune.visualization import generate_visualizations
 
@@ -201,6 +202,16 @@ def fine_tune_model(model_name: str, dataset, label_encoder, dataset_summary, co
 def run_training(config: AppConfig) -> None:
     dataset, label_encoder, dataset_summary = prepare_training_run(config)
     experiment_results = [run_corpus_baseline(dataset, label_encoder, dataset_summary, config)]
+    for inference_mode in config.openai_inference_modes:
+        experiment_results.append(
+            run_openai_prompting(
+                dataset=dataset,
+                label_encoder=label_encoder,
+                dataset_summary=dataset_summary,
+                config=config,
+                inference_mode=inference_mode,
+            )
+        )
     for model_name in config.models:
         experiment_results.append(fine_tune_model(model_name, dataset, label_encoder, dataset_summary, config))
     save_model_comparison(config.output_dir, experiment_results)

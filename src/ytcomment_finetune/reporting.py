@@ -220,6 +220,7 @@ def save_markdown_report(
     confusion: list[list[int]],
     best_checkpoint: str | None,
     best_metric: float | None,
+    training_history: list[dict[str, object]],
     mistake_examples: list[dict[str, object]],
 ) -> None:
     overall_rows = [
@@ -260,21 +261,38 @@ def save_markdown_report(
         )
     error_section = "\n\n".join(error_lines) if error_lines else "No misclassified examples in the saved preview."
 
+    setup_lines = [
+        f"- Model: `{model_name}`",
+        f"- Data file: `{config_summary['data_path']}`",
+        f"- Random seed: `{config_summary['seed']}`",
+        f"- Train/test split: `{dataset_summary['train_size']}` / `{dataset_summary['test_size']}`",
+    ]
+    if training_history:
+        setup_lines.extend(
+            [
+                f"- Epochs: `{config_summary['epochs']}`",
+                f"- Batch size: `{config_summary['batch_size']}`",
+                f"- Max token length: `{config_summary['max_length']}`",
+                f"- Learning rate: `{config_summary['learning_rate']}`",
+                f"- Weight decay: `{config_summary['weight_decay']}`",
+                f"- Best checkpoint: `{best_checkpoint or 'N/A'}`",
+                f"- Best selection metric: `{round(best_metric, 4) if best_metric is not None else 'N/A'}`",
+            ]
+        )
+    else:
+        setup_lines.extend(
+            [
+                "- Training stage: `Not applicable (inference-only method)`",
+                f"- Batch size setting: `{config_summary['batch_size']}`",
+                f"- Max token length setting: `{config_summary['max_length']}`",
+            ]
+        )
+
     markdown = f"""# Research Report: {model_name}
 
 ## 1. Experimental Setup
 
-- Model: `{model_name}`
-- Data file: `{config_summary['data_path']}`
-- Random seed: `{config_summary['seed']}`
-- Train/test split: `{dataset_summary['train_size']}` / `{dataset_summary['test_size']}`
-- Epochs: `{config_summary['epochs']}`
-- Batch size: `{config_summary['batch_size']}`
-- Max token length: `{config_summary['max_length']}`
-- Learning rate: `{config_summary['learning_rate']}`
-- Weight decay: `{config_summary['weight_decay']}`
-- Best checkpoint: `{best_checkpoint or 'N/A'}`
-- Best selection metric: `{round(best_metric, 4) if best_metric is not None else 'N/A'}`
+{chr(10).join(setup_lines)}
 
 ## 2. Dataset Summary
 
@@ -391,6 +409,7 @@ def save_report(
         confusion=confusion,
         best_checkpoint=best_checkpoint,
         best_metric=best_metric,
+        training_history=training_history,
         mistake_examples=mistake_examples,
     )
     print(f"\nModel: {model_name}")

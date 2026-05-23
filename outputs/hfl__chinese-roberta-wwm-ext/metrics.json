@@ -3,7 +3,7 @@
   "train_size": 4751,
   "test_size": 1188,
   "metrics": {
-    "eval_loss": 0.7484964728355408,
+    "eval_loss": 0.7484966516494751,
     "eval_accuracy": 0.8257575757575758,
     "eval_precision_weighted": 0.8246883558471086,
     "eval_recall_weighted": 0.8257575757575758,
@@ -12,9 +12,9 @@
     "eval_recall_macro": 0.8233340328896365,
     "eval_f1_macro": 0.8261720654463431,
     "eval_support_total": 1188.0,
-    "eval_runtime": 1.0294,
-    "eval_samples_per_second": 1154.041,
-    "eval_steps_per_second": 144.741,
+    "eval_runtime": 1.0309,
+    "eval_samples_per_second": 1152.375,
+    "eval_steps_per_second": 144.532,
     "epoch": 10.0
   },
   "labels": {
@@ -87,7 +87,14 @@
     "test_size": 0.2,
     "seed": 42,
     "corpus_positive_threshold": 0.05,
-    "corpus_negative_threshold": -0.05
+    "corpus_negative_threshold": -0.05,
+    "openai_inference_modes": [
+      "few-shot",
+      "one-shot"
+    ],
+    "openai_model_name": "gpt-5.4-nano-2026-03-17",
+    "openai_temperature": 0.3,
+    "openai_max_tokens": 100
   },
   "token_length_summary": {
     "train": {

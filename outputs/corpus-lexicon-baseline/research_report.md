@@ -6,13 +6,9 @@
 - Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
 - Random seed: `42`
 - Train/test split: `4751` / `1188`
-- Epochs: `10`
-- Batch size: `8`
-- Max token length: `256`
-- Learning rate: `2e-05`
-- Weight decay: `0.01`
-- Best checkpoint: `N/A`
-- Best selection metric: `N/A`
+- Training stage: `Not applicable (inference-only method)`
+- Batch size setting: `8`
+- Max token length setting: `256`
 
 ## 2. Dataset Summary
 

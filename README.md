@@ -6,6 +6,11 @@ This project compares three sentiment classification approaches on YouTube comme
 2. `hfl/chinese-roberta-wwm-ext`
 3. A corpus-based lexicon baseline using `Data/opinion_word_utf8.csv`
 
+If `.env` contains `OpenAI_API_KEY` and `OpenAI_MODEL_NAME`, the training pipeline also evaluates:
+
+4. OpenAI `few-shot` prompting
+5. OpenAI `one-shot` prompting
+
 The dataset is loaded from `Data/YTcomment.xlsx`:
 
 - input text: `text`
@@ -115,10 +120,11 @@ This will:
 1. load the Excel dataset
 2. split data into train/test with ratio `80/20`
 3. run the corpus baseline on the test split
-4. fine-tune BERT
-5. fine-tune RoBERTa
-6. save detailed reports for each method
-7. generate a comparison report
+4. optionally run OpenAI few-shot and one-shot evaluation when configured in `.env`
+5. fine-tune BERT
+6. fine-tune RoBERTa
+7. save detailed reports for each method
+8. generate a comparison report
 
 ## Configuration
 
@@ -140,7 +146,14 @@ TEST_SIZE=0.2
 SEED=42
 CORPUS_POSITIVE_THRESHOLD=0.05
 CORPUS_NEGATIVE_THRESHOLD=-0.05
+OpenAI_API_KEY=your_openai_api_key
+OpenAI_MODEL_NAME=your_openai_model_name
+OPENAI_INFERENCE_MODES=few-shot,one-shot
+OPENAI_TEMPERATURE=0.3
+OPENAI_MAX_TOKENS=100
 ```
+
+OpenAI settings are optional. When both `OpenAI_API_KEY` and `OpenAI_MODEL_NAME` are present, `train_hf_models.py` adds `few-shot` and `one-shot` results to the same comparison report automatically.
 
 ### Corpus Thresholds
 

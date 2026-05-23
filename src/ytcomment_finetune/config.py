@@ -32,6 +32,10 @@ class AppConfig:
     seed: int
     corpus_positive_threshold: float
     corpus_negative_threshold: float
+    openai_inference_modes: list[str]
+    openai_model_name: str | None
+    openai_temperature: float
+    openai_max_tokens: int
 
 
 def _split_models(raw_value: str) -> list[str]:
@@ -49,8 +53,20 @@ def _env_value(name: str, default: str) -> str:
     return os.getenv(name, default)
 
 
+def _env_first(names: Sequence[str]) -> str | None:
+    for name in names:
+        value = os.getenv(name)
+        if value:
+            return value
+    return None
+
+
 def _pick(override, fallback):
     return override if override is not None else fallback
+
+
+def _split_items(raw_value: str) -> list[str]:
+    return [item.strip() for item in raw_value.split(",") if item.strip()]
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -79,6 +95,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=float,
         help="Override the negative decision threshold for the opinion corpus baseline.",
     )
+    parser.add_argument(
+        "--openai-inference-modes",
+        nargs="+",
+        choices=["few-shot", "one-shot"],
+        help="Optional OpenAI prompt-based evaluation modes to add to the training comparison.",
+    )
+    parser.add_argument(
+        "--openai-temperature",
+        type=float,
+        help="Temperature for OpenAI prompt-based inference.",
+    )
+    parser.add_argument(
+        "--openai-max-tokens",
+        type=int,
+        help="Max completion tokens for OpenAI prompt-based inference.",
+    )
+    parser.add_argument(
+        "--skip-openai",
+        action="store_true",
+        help="Disable OpenAI few-shot/one-shot evaluation even when .env has OpenAI credentials.",
+    )
     return parser.parse_args(argv)
 
 
@@ -86,6 +123,14 @@ def load_config(argv: Sequence[str] | None = None) -> AppConfig:
     args = parse_args(argv)
     env_file = Path(args.env_file)
     load_dotenv(env_file if env_file.is_absolute() else PROJECT_ROOT / env_file)
+
+    openai_api_key = _env_first(["OpenAI_API_KEY", "OPENAI_API_KEY"])
+    openai_model_name = _env_first(["OpenAI_MODEL_NAME", "OPENAI_MODEL_NAME"])
+    default_openai_modes = "few-shot,one-shot" if openai_api_key and openai_model_name else ""
+    openai_inference_modes = [] if args.skip_openai else (
+        args.openai_inference_modes
+        or _split_items(_env_value("OPENAI_INFERENCE_MODES", default_openai_modes))
+    )
 
     models = args.models or _split_models(_env_value("MODELS", ",".join(DEFAULT_MODELS)))
     return AppConfig(
@@ -110,4 +155,8 @@ def load_config(argv: Sequence[str] | None = None) -> AppConfig:
             args.corpus_negative_threshold,
             float(_env_value("CORPUS_NEGATIVE_THRESHOLD", "-0.05")),
         ),
+        openai_inference_modes=openai_inference_modes,
+        openai_model_name=openai_model_name,
+        openai_temperature=_pick(args.openai_temperature, float(_env_value("OPENAI_TEMPERATURE", "0.3"))),
+        openai_max_tokens=_pick(args.openai_max_tokens, int(_env_value("OPENAI_MAX_TOKENS", "100"))),
     )

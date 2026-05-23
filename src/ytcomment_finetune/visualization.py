@@ -18,6 +18,8 @@ import numpy as np
 FIGURE_FORMATS = ("png", "pdf")
 METHOD_COLORS = {
     "Corpus Lexicon Baseline": "#C44E52",
+    "OpenAI (few-shot)": "#8172B2",
+    "OpenAI (one-shot)": "#CCB974",
     "bert-base-chinese": "#4C72B0",
     "hfl/chinese-roberta-wwm-ext": "#55A868",
 }

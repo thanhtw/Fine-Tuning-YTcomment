@@ -1,0 +1,145 @@
+{
+  "model_name": "OpenAI (one-shot)",
+  "train_size": 4751,
+  "test_size": 1188,
+  "metrics": {
+    "accuracy": 0.7432659932659933,
+    "precision_weighted": 0.7372891261891049,
+    "recall_weighted": 0.7432659932659933,
+    "f1_weighted": 0.7346662377855848,
+    "precision_macro": 0.73633112892248,
+    "recall_macro": 0.7279264279014526,
+    "f1_macro": 0.7268227468499372,
+    "support_total": 1188.0
+  },
+  "labels": {
+    "0": "negative",
+    "1": "neutral",
+    "2": "positive"
+  },
+  "dataset_summary": {
+    "total_examples": 5939,
+    "train_size": 4751,
+    "test_size": 1188,
+    "split_ratio": {
+      "train": 0.8,
+      "test": 0.2
+    },
+    "label_distribution": {
+      "all": {
+        "negative": 1327,
+        "neutral": 1886,
+        "positive": 2726
+      },
+      "train": {
+        "negative": 1061,
+        "neutral": 1509,
+        "positive": 2181
+      },
+      "test": {
+        "negative": 266,
+        "neutral": 377,
+        "positive": 545
+      }
+    },
+    "text_length_characters": {
+      "all": {
+        "count": 5939,
+        "min": 1,
+        "max": 3049,
+        "mean": 38.5553,
+        "median": 17
+      },
+      "train": {
+        "count": 4751,
+        "min": 1,
+        "max": 3049,
+        "mean": 39.6874,
+        "median": 17
+      },
+      "test": {
+        "count": 1188,
+        "min": 1,
+        "max": 2170,
+        "mean": 34.0278,
+        "median": 17.0
+      }
+    }
+  },
+  "config": {
+    "data_path": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx",
+    "corpus_path": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/opinion_word_utf8.csv",
+    "output_dir": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs",
+    "models": [
+      "bert-base-chinese",
+      "hfl/chinese-roberta-wwm-ext"
+    ],
+    "max_length": 256,
+    "batch_size": 8,
+    "epochs": 10,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "test_size": 0.2,
+    "seed": 42,
+    "corpus_positive_threshold": 0.05,
+    "corpus_negative_threshold": -0.05,
+    "openai_inference_modes": [
+      "few-shot",
+      "one-shot"
+    ],
+    "openai_model_name": "gpt-5.4-nano-2026-03-17",
+    "openai_temperature": 0.3,
+    "openai_max_tokens": 100
+  },
+  "token_length_summary": {
+    "train": {
+      "count": 4751,
+      "note": "No local fine-tuning stage for OpenAI prompt inference."
+    },
+    "test": {
+      "characters": {
+        "count": 1188,
+        "min": 1,
+        "max": 2170,
+        "mean": 34.0278,
+        "median": 17.0
+      },
+      "prompt_example_count": 1
+    }
+  },
+  "best_checkpoint": null,
+  "best_metric": null,
+  "classification_report": {
+    "negative": {
+      "precision": 0.7636363636363637,
+      "recall": 0.7894736842105263,
+      "f1-score": 0.7763401109057301,
+      "support": 266.0
+    },
+    "neutral": {
+      "precision": 0.6842105263157895,
+      "recall": 0.5172413793103449,
+      "f1-score": 0.5891238670694864,
+      "support": 377.0
+    },
+    "positive": {
+      "precision": 0.7611464968152867,
+      "recall": 0.8770642201834863,
+      "f1-score": 0.815004262574595,
+      "support": 545.0
+    },
+    "accuracy": 0.7432659932659933,
+    "macro avg": {
+      "precision": 0.73633112892248,
+      "recall": 0.7279264279014526,
+      "f1-score": 0.7268227468499372,
+      "support": 1188.0
+    },
+    "weighted avg": {
+      "precision": 0.7372891261891049,
+      "recall": 0.7432659932659933,
+      "f1-score": 0.7346662377855848,
+      "support": 1188.0
+    }
+  }
+}
