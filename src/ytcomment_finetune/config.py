@@ -29,6 +29,7 @@ class AppConfig:
     learning_rate: float
     weight_decay: float
     test_size: float
+    cross_validation_folds: int
     seed: int
     corpus_positive_threshold: float
     corpus_negative_threshold: float
@@ -84,6 +85,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--learning-rate", type=float, help="Override learning rate.")
     parser.add_argument("--weight-decay", type=float, help="Override weight decay.")
     parser.add_argument("--test-size", type=float, help="Override test split ratio.")
+    parser.add_argument(
+        "--cross-validation-folds",
+        type=int,
+        help="Override the number of folds for transformer cross-validation.",
+    )
     parser.add_argument("--seed", type=int, help="Override random seed.")
     parser.add_argument(
         "--corpus-positive-threshold",
@@ -146,6 +152,10 @@ def load_config(argv: Sequence[str] | None = None) -> AppConfig:
         learning_rate=_pick(args.learning_rate, float(_env_value("LEARNING_RATE", "2e-5"))),
         weight_decay=_pick(args.weight_decay, float(_env_value("WEIGHT_DECAY", "0.01"))),
         test_size=_pick(args.test_size, float(_env_value("TEST_SIZE", "0.2"))),
+        cross_validation_folds=_pick(
+            args.cross_validation_folds,
+            int(_env_value("CROSS_VALIDATION_FOLDS", "10")),
+        ),
         seed=_pick(args.seed, int(_env_value("SEED", "42"))),
         corpus_positive_threshold=_pick(
             args.corpus_positive_threshold,

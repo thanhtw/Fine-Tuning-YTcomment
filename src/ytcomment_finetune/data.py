@@ -7,7 +7,7 @@ from typing import Dict
 
 from datasets import Dataset, DatasetDict
 from openpyxl import load_workbook
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, train_test_split
 
 
 @dataclass
@@ -108,3 +108,31 @@ def build_dataset(
     train_dataset = Dataset.from_dict({"text": train_texts, "labels": train_labels})
     test_dataset = Dataset.from_dict({"text": test_texts, "labels": test_labels})
     return DatasetDict({"train": train_dataset, "test": test_dataset})
+
+
+def build_cross_validation_splits(
+    examples: list[dict[str, str]],
+    label_encoder: LabelEncoder,
+    num_folds: int,
+    seed: int,
+) -> list[DatasetDict]:
+    texts = [example["text"] for example in examples]
+    encoded_labels = [label_encoder.label_to_id[example["label"]] for example in examples]
+
+    splitter = StratifiedKFold(n_splits=num_folds, shuffle=True, random_state=seed)
+    folds: list[DatasetDict] = []
+    for train_indices, eval_indices in splitter.split(texts, encoded_labels):
+        train_texts = [texts[index] for index in train_indices]
+        train_labels = [encoded_labels[index] for index in train_indices]
+        eval_texts = [texts[index] for index in eval_indices]
+        eval_labels = [encoded_labels[index] for index in eval_indices]
+        folds.append(
+            DatasetDict(
+                {
+                    "train": Dataset.from_dict({"text": train_texts, "labels": train_labels}),
+                    "test": Dataset.from_dict({"text": eval_texts, "labels": eval_labels}),
+                }
+            )
+        )
+
+    return folds

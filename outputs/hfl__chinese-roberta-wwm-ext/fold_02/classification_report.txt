@@ -1,0 +1,9 @@
+              precision    recall  f1-score   support
+
+    negative       0.90      0.83      0.86       133
+     neutral       0.75      0.77      0.76       188
+    positive       0.86      0.87      0.87       273
+
+    accuracy                           0.83       594
+   macro avg       0.83      0.82      0.83       594
+weighted avg       0.83      0.83      0.83       594

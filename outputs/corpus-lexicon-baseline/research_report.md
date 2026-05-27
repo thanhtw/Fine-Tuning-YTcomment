@@ -14,11 +14,11 @@
 
 - Total examples: `5939`
 - Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
 - Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
 - Representation summary (train): `{'count': 4751, 'note': 'No training stage for corpus baseline.'}`
 - Representation summary (test): `{'match_count': {'count': 1188, 'min': 0, 'max': 360, 'mean': 4.5488, 'median': 2.0}, 'absolute_score': {'count': 1188, 'min': 0.0, 'max': 12.100717, 'mean': 0.616, 'median': 0.3697}}`
+- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
+- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
 
 ## 3. Overall Test Metrics
 

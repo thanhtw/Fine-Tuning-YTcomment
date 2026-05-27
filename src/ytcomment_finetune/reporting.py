@@ -76,23 +76,29 @@ def save_predictions(
     pred_ids: list[int],
     confidences: list[float],
     id_to_label: dict[int, str],
+    fold_ids: list[int] | None = None,
 ) -> None:
     predictions_path = output_dir / "test_predictions.csv"
+    fieldnames = ["text", "true_label", "predicted_label", "prediction_confidence"]
+    if fold_ids is not None:
+        fieldnames = ["fold"] + fieldnames
     with predictions_path.open("w", newline="", encoding="utf-8-sig") as csv_file:
         writer = csv.DictWriter(
             csv_file,
-            fieldnames=["text", "true_label", "predicted_label", "prediction_confidence"],
+            fieldnames=fieldnames,
         )
         writer.writeheader()
-        for text, true_id, pred_id, confidence in zip(texts, true_ids, pred_ids, confidences):
-            writer.writerow(
-                {
-                    "text": text,
-                    "true_label": id_to_label[true_id],
-                    "predicted_label": id_to_label[pred_id],
-                    "prediction_confidence": round(confidence, 6),
-                }
-            )
+        fold_values = fold_ids if fold_ids is not None else [None] * len(texts)
+        for fold, text, true_id, pred_id, confidence in zip(fold_values, texts, true_ids, pred_ids, confidences):
+            row = {
+                "text": text,
+                "true_label": id_to_label[true_id],
+                "predicted_label": id_to_label[pred_id],
+                "prediction_confidence": round(confidence, 6),
+            }
+            if fold is not None:
+                row["fold"] = fold
+            writer.writerow(row)
 
 
 def save_training_history(output_dir: Path, training_history: list[dict[str, object]]) -> None:
@@ -112,6 +118,42 @@ def save_training_history(output_dir: Path, training_history: list[dict[str, obj
         writer.writeheader()
         for row in training_history:
             writer.writerow(row)
+
+
+def save_cross_validation_metrics(
+    output_dir: Path,
+    fold_metrics: list[dict[str, object]],
+    metric_means: dict[str, float] | None = None,
+    metric_stds: dict[str, float] | None = None,
+) -> None:
+    metrics_path = output_dir / "cross_validation_metrics.csv"
+    if not fold_metrics and not metric_means and not metric_stds:
+        metrics_path.write_text("", encoding="utf-8")
+        return
+
+    fieldnames: list[str] = []
+    for row in fold_metrics:
+        for key in row:
+            if key not in fieldnames:
+                fieldnames.append(key)
+    for summary in (metric_means or {}, metric_stds or {}):
+        for key in summary:
+            if key not in fieldnames:
+                fieldnames.append(key)
+
+    with metrics_path.open("w", newline="", encoding="utf-8-sig") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in fold_metrics:
+            writer.writerow(row)
+        if metric_means:
+            mean_row = {"fold": "mean"}
+            mean_row.update(metric_means)
+            writer.writerow(mean_row)
+        if metric_stds:
+            std_row = {"fold": "std"}
+            std_row.update(metric_stds)
+            writer.writerow(std_row)
 
 
 def save_confusion_matrix_csv(
@@ -169,28 +211,34 @@ def save_misclassified_examples(
     confidences: list[float],
     id_to_label: dict[int, str],
     limit: int = 50,
+    fold_ids: list[int] | None = None,
 ) -> list[dict[str, object]]:
     mistakes = []
-    for text, true_id, pred_id, confidence in zip(texts, true_ids, pred_ids, confidences):
+    fold_values = fold_ids if fold_ids is not None else [None] * len(texts)
+    for fold, text, true_id, pred_id, confidence in zip(fold_values, texts, true_ids, pred_ids, confidences):
         if true_id == pred_id:
             continue
-        mistakes.append(
-            {
-                "text": text,
-                "true_label": id_to_label[true_id],
-                "predicted_label": id_to_label[pred_id],
-                "prediction_confidence": round(confidence, 6),
-            }
-        )
+        row = {
+            "text": text,
+            "true_label": id_to_label[true_id],
+            "predicted_label": id_to_label[pred_id],
+            "prediction_confidence": round(confidence, 6),
+        }
+        if fold is not None:
+            row["fold"] = fold
+        mistakes.append(row)
 
     mistakes.sort(key=lambda item: item["prediction_confidence"], reverse=True)
     selected = mistakes[:limit]
 
     mistakes_path = output_dir / "misclassified_examples.csv"
+    fieldnames = ["text", "true_label", "predicted_label", "prediction_confidence"]
+    if fold_ids is not None:
+        fieldnames = ["fold"] + fieldnames
     with mistakes_path.open("w", newline="", encoding="utf-8-sig") as csv_file:
         writer = csv.DictWriter(
             csv_file,
-            fieldnames=["text", "true_label", "predicted_label", "prediction_confidence"],
+            fieldnames=fieldnames,
         )
         writer.writeheader()
         for row in selected:
@@ -222,6 +270,7 @@ def save_markdown_report(
     best_metric: float | None,
     training_history: list[dict[str, object]],
     mistake_examples: list[dict[str, object]],
+    cross_validation_summary: dict[str, object] | None = None,
 ) -> None:
     overall_rows = [
         ["Metric", "Value"],
@@ -265,8 +314,17 @@ def save_markdown_report(
         f"- Model: `{model_name}`",
         f"- Data file: `{config_summary['data_path']}`",
         f"- Random seed: `{config_summary['seed']}`",
-        f"- Train/test split: `{dataset_summary['train_size']}` / `{dataset_summary['test_size']}`",
     ]
+    if cross_validation_summary:
+        setup_lines.extend(
+            [
+                f"- Validation strategy: `{cross_validation_summary['num_folds']}`-fold stratified cross-validation",
+                f"- Average fold train/eval size: `{cross_validation_summary['average_train_size']}` / "
+                f"`{cross_validation_summary['average_eval_size']}`",
+            ]
+        )
+    else:
+        setup_lines.append(f"- Train/test split: `{dataset_summary['train_size']}` / `{dataset_summary['test_size']}`")
     if training_history:
         setup_lines.extend(
             [
@@ -288,6 +346,49 @@ def save_markdown_report(
             ]
         )
 
+    dataset_lines = [
+        f"- Total examples: `{dataset_summary['total_examples']}`",
+        f"- Full label distribution: `{dataset_summary['label_distribution']['all']}`",
+        f"- Character length summary (all): `{dataset_summary['text_length_characters']['all']}`",
+        f"- Representation summary (train): `{token_length_summary['train']}`",
+        f"- Representation summary (test): `{token_length_summary['test']}`",
+    ]
+    if cross_validation_summary:
+        dataset_lines.extend(
+            [
+                f"- Average train label distribution per fold: "
+                f"`{cross_validation_summary['average_train_label_distribution']}`",
+                f"- Average eval label distribution per fold: "
+                f"`{cross_validation_summary['average_eval_label_distribution']}`",
+                f"- Fold metric means: `{cross_validation_summary['metric_means']}`",
+                f"- Fold metric stds: `{cross_validation_summary['metric_stds']}`",
+            ]
+        )
+    else:
+        dataset_lines.extend(
+            [
+                f"- Train label distribution: `{dataset_summary['label_distribution']['train']}`",
+                f"- Test label distribution: `{dataset_summary['label_distribution']['test']}`",
+            ]
+        )
+
+    saved_artifacts = [
+        "- `classification_report.txt`",
+        "- `metrics.json`",
+        "- `per_class_metrics.csv`",
+        "- `confusion_matrix.csv`",
+        "- `training_history.csv`",
+        "- `misclassified_examples.csv`",
+        "- `test_predictions.csv`",
+    ]
+    if cross_validation_summary:
+        saved_artifacts.extend(
+            [
+                "- `cross_validation_metrics.csv`",
+                f"- `fold_01/ ... fold_{int(cross_validation_summary['num_folds']):02d}/`",
+            ]
+        )
+
     markdown = f"""# Research Report: {model_name}
 
 ## 1. Experimental Setup
@@ -296,13 +397,7 @@ def save_markdown_report(
 
 ## 2. Dataset Summary
 
-- Total examples: `{dataset_summary['total_examples']}`
-- Full label distribution: `{dataset_summary['label_distribution']['all']}`
-- Train label distribution: `{dataset_summary['label_distribution']['train']}`
-- Test label distribution: `{dataset_summary['label_distribution']['test']}`
-- Character length summary (all): `{dataset_summary['text_length_characters']['all']}`
-- Representation summary (train): `{token_length_summary['train']}`
-- Representation summary (test): `{token_length_summary['test']}`
+{chr(10).join(dataset_lines)}
 
 ## 3. Overall Test Metrics
 
@@ -322,13 +417,7 @@ def save_markdown_report(
 
 ## 7. Saved Artifacts
 
-- `classification_report.txt`
-- `metrics.json`
-- `per_class_metrics.csv`
-- `confusion_matrix.csv`
-- `training_history.csv`
-- `misclassified_examples.csv`
-- `test_predictions.csv`
+{chr(10).join(saved_artifacts)}
 """
     (output_dir / "research_report.md").write_text(markdown, encoding="utf-8")
 
@@ -348,6 +437,8 @@ def save_report(
     training_history: list[dict[str, object]],
     best_checkpoint: str | None,
     best_metric: float | None,
+    fold_ids: list[int] | None = None,
+    cross_validation_summary: dict[str, object] | None = None,
 ) -> None:
     ordered_labels = [id_to_label[idx] for idx in sorted(id_to_label)]
     report_text = classification_report(
@@ -379,6 +470,8 @@ def save_report(
         "best_metric": best_metric,
         "classification_report": report_dict,
     }
+    if cross_validation_summary:
+        metadata["cross_validation"] = cross_validation_summary
 
     (output_dir / "classification_report.txt").write_text(report_text, encoding="utf-8")
     (output_dir / "metrics.json").write_text(
@@ -395,8 +488,16 @@ def save_report(
         pred_ids,
         confidences,
         id_to_label,
+        fold_ids=fold_ids,
     )
-    save_predictions(output_dir, test_texts, true_ids, pred_ids, confidences, id_to_label)
+    save_predictions(output_dir, test_texts, true_ids, pred_ids, confidences, id_to_label, fold_ids=fold_ids)
+    if cross_validation_summary:
+        save_cross_validation_metrics(
+            output_dir=output_dir,
+            fold_metrics=cross_validation_summary.get("folds", []),
+            metric_means=cross_validation_summary.get("metric_means"),
+            metric_stds=cross_validation_summary.get("metric_stds"),
+        )
     save_markdown_report(
         output_dir=output_dir,
         model_name=model_name,
@@ -411,6 +512,7 @@ def save_report(
         best_metric=best_metric,
         training_history=training_history,
         mistake_examples=mistake_examples,
+        cross_validation_summary=cross_validation_summary,
     )
     print(f"\nModel: {model_name}")
     print(f"Train/Test: {dataset_summary['train_size']}/{dataset_summary['test_size']}")

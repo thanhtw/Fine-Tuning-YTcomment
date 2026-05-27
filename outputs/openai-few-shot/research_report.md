@@ -14,39 +14,39 @@
 
 - Total examples: `5939`
 - Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
 - Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
 - Representation summary (train): `{'count': 4751, 'note': 'No local fine-tuning stage for OpenAI prompt inference.'}`
 - Representation summary (test): `{'characters': {'count': 1188, 'min': 1, 'max': 2170, 'mean': 34.0278, 'median': 17.0}, 'prompt_example_count': 3}`
+- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
+- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.7441 |
-| Macro Precision | 0.7438 |
-| Macro Recall | 0.7242 |
-| Macro F1 | 0.7274 |
-| Weighted Precision | 0.7391 |
-| Weighted Recall | 0.7441 |
+| Accuracy | 0.7458 |
+| Macro Precision | 0.7452 |
+| Macro Recall | 0.7247 |
+| Macro F1 | 0.7263 |
+| Weighted Precision | 0.7416 |
+| Weighted Recall | 0.7458 |
 | Weighted F1 | 0.7344 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8008 | 0.7707 | 0.7854 | 266 |
-| neutral | 0.6821 | 0.5066 | 0.5814 | 377 |
-| positive | 0.7485 | 0.8954 | 0.8154 | 545 |
+| negative | 0.7863 | 0.7744 | 0.7803 | 266 |
+| neutral | 0.7019 | 0.4934 | 0.5794 | 377 |
+| positive | 0.7474 | 0.9064 | 0.8192 | 545 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 205 | 38 | 23 |
-| neutral | 45 | 191 | 141 |
-| positive | 6 | 51 | 488 |
+| negative | 206 | 36 | 24 |
+| neutral | 48 | 186 | 143 |
+| positive | 8 | 43 | 494 |
 
 ## 6. Error Analysis Preview
 
@@ -56,14 +56,14 @@
 2. True: `neutral`, Pred: `positive`, Confidence: 0.0
    Text: 南無阿彌陀佛
 
-3. True: `negative`, Pred: `neutral`, Confidence: 0.0
-   Text: 群組每天早午晚安 無聊
-
-4. True: `neutral`, Pred: `positive`, Confidence: 0.0
+3. True: `neutral`, Pred: `positive`, Confidence: 0.0
    Text: 這個時間蠻有趣的(?
 
-5. True: `negative`, Pred: `positive`, Confidence: 0.0
+4. True: `negative`, Pred: `positive`, Confidence: 0.0
    Text: 留言刷一排 沒有j小姐就是爽
+
+5. True: `negative`, Pred: `positive`, Confidence: 0.0
+   Text: 原來以前沒有 我想說二十年前去好無聊 竟然不知道要下水看海龜 XDDDD
 
 ## 7. Saved Artifacts
 

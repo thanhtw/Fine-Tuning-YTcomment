@@ -21,8 +21,8 @@ The pipeline includes:
 - text preprocessing
 - train/test split with ratio `8:2`
 - corpus-based classification
-- BERT fine-tuning
-- RoBERTa fine-tuning
+- 10-fold cross-validation fine-tuning for BERT
+- 10-fold cross-validation fine-tuning for RoBERTa
 - detailed evaluation reports
 - side-by-side comparison across methods
 
@@ -121,9 +121,9 @@ This will:
 2. split data into train/test with ratio `80/20`
 3. run the corpus baseline on the test split
 4. optionally run OpenAI few-shot and one-shot evaluation when configured in `.env`
-5. fine-tune BERT
-6. fine-tune RoBERTa
-7. save detailed reports for each method
+5. fine-tune BERT with 10-fold stratified cross-validation
+6. fine-tune RoBERTa with 10-fold stratified cross-validation
+7. save per-fold and aggregated detailed reports for each method
 8. generate a comparison report
 
 ## Configuration
@@ -143,6 +143,7 @@ EPOCHS=3
 LEARNING_RATE=2e-5
 WEIGHT_DECAY=0.01
 TEST_SIZE=0.2
+CROSS_VALIDATION_FOLDS=10
 SEED=42
 CORPUS_POSITIVE_THRESHOLD=0.05
 CORPUS_NEGATIVE_THRESHOLD=-0.05
@@ -220,21 +221,25 @@ PYTHONNOUSERSITE=1 python train_hf_models.py \
 
 - `outputs/bert-base-chinese/research_report.md`
 - `outputs/bert-base-chinese/metrics.json`
+- `outputs/bert-base-chinese/cross_validation_metrics.csv`
 - `outputs/bert-base-chinese/per_class_metrics.csv`
 - `outputs/bert-base-chinese/confusion_matrix.csv`
 - `outputs/bert-base-chinese/training_history.csv`
 - `outputs/bert-base-chinese/misclassified_examples.csv`
 - `outputs/bert-base-chinese/test_predictions.csv`
+- `outputs/bert-base-chinese/fold_01/` ... `outputs/bert-base-chinese/fold_10/`
 
 ### RoBERTa Outputs
 
 - `outputs/hfl__chinese-roberta-wwm-ext/research_report.md`
 - `outputs/hfl__chinese-roberta-wwm-ext/metrics.json`
+- `outputs/hfl__chinese-roberta-wwm-ext/cross_validation_metrics.csv`
 - `outputs/hfl__chinese-roberta-wwm-ext/per_class_metrics.csv`
 - `outputs/hfl__chinese-roberta-wwm-ext/confusion_matrix.csv`
 - `outputs/hfl__chinese-roberta-wwm-ext/training_history.csv`
 - `outputs/hfl__chinese-roberta-wwm-ext/misclassified_examples.csv`
 - `outputs/hfl__chinese-roberta-wwm-ext/test_predictions.csv`
+- `outputs/hfl__chinese-roberta-wwm-ext/fold_01/` ... `outputs/hfl__chinese-roberta-wwm-ext/fold_10/`
 
 ## Comparison
 

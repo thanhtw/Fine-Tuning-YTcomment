@@ -204,6 +204,111 @@ def plot_training_curves(model_output_dir: Path) -> None:
         return
 
     rows = _read_csv_rows(history_path)
+    has_cross_validation_folds = any(row.get("fold") for row in rows)
+    if has_cross_validation_folds:
+        fold_train_loss: dict[str, list[tuple[float, float]]] = {}
+        fold_eval_loss: dict[str, list[tuple[float, float]]] = {}
+        fold_eval_f1: dict[str, list[tuple[float, float]]] = {}
+        for row in rows:
+            fold = row.get("fold")
+            epoch = row.get("epoch")
+            if not fold or not epoch:
+                continue
+            epoch_value = float(epoch)
+            if row.get("loss"):
+                fold_train_loss.setdefault(fold, []).append((epoch_value, float(row["loss"])))
+            if row.get("eval_loss"):
+                fold_eval_loss.setdefault(fold, []).append((epoch_value, float(row["eval_loss"])))
+            if row.get("eval_f1_weighted"):
+                fold_eval_f1.setdefault(fold, []).append((epoch_value, float(row["eval_f1_weighted"])))
+
+        if not fold_train_loss and not fold_eval_loss:
+            return
+
+        fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+        epoch_train_means: dict[float, list[float]] = {}
+        epoch_eval_loss_means: dict[float, list[float]] = {}
+        epoch_eval_f1_means: dict[float, list[float]] = {}
+        for points in fold_train_loss.values():
+            points.sort()
+            axes[0].plot(
+                [epoch for epoch, _ in points],
+                [value for _, value in points],
+                color="#4C72B0",
+                alpha=0.15,
+            )
+            for epoch, value in points:
+                epoch_train_means.setdefault(epoch, []).append(value)
+        for points in fold_eval_loss.values():
+            points.sort()
+            axes[0].plot(
+                [epoch for epoch, _ in points],
+                [value for _, value in points],
+                color="#C44E52",
+                alpha=0.15,
+            )
+            for epoch, value in points:
+                epoch_eval_loss_means.setdefault(epoch, []).append(value)
+        for points in fold_eval_f1.values():
+            points.sort()
+            axes[1].plot(
+                [epoch for epoch, _ in points],
+                [value for _, value in points],
+                color="#55A868",
+                alpha=0.15,
+            )
+            for epoch, value in points:
+                epoch_eval_f1_means.setdefault(epoch, []).append(value)
+
+        if epoch_train_means:
+            ordered_epochs = sorted(epoch_train_means)
+            axes[0].plot(
+                ordered_epochs,
+                [np.mean(epoch_train_means[epoch]) for epoch in ordered_epochs],
+                marker="o",
+                color="#4C72B0",
+                linewidth=2.5,
+                label="Train loss (mean)",
+            )
+        if epoch_eval_loss_means:
+            ordered_epochs = sorted(epoch_eval_loss_means)
+            axes[0].plot(
+                ordered_epochs,
+                [np.mean(epoch_eval_loss_means[epoch]) for epoch in ordered_epochs],
+                marker="s",
+                color="#C44E52",
+                linewidth=2.5,
+                label="Eval loss (mean)",
+            )
+        axes[0].set_xlabel("Epoch")
+        axes[0].set_ylabel("Loss")
+        axes[0].set_title("Cross-Validation Loss by Epoch")
+        axes[0].legend(frameon=False)
+        axes[0].grid(axis="y", linestyle="--", alpha=0.3)
+        axes[0].spines["top"].set_visible(False)
+        axes[0].spines["right"].set_visible(False)
+
+        if epoch_eval_f1_means:
+            ordered_epochs = sorted(epoch_eval_f1_means)
+            axes[1].plot(
+                ordered_epochs,
+                [np.mean(epoch_eval_f1_means[epoch]) for epoch in ordered_epochs],
+                marker="o",
+                color="#55A868",
+                linewidth=2.5,
+                label="Eval weighted F1 (mean)",
+            )
+        axes[1].set_xlabel("Epoch")
+        axes[1].set_ylabel("Score")
+        axes[1].set_ylim(0, 1.0)
+        axes[1].set_title("Cross-Validation F1 by Epoch")
+        axes[1].legend(frameon=False)
+        axes[1].grid(axis="y", linestyle="--", alpha=0.3)
+        axes[1].spines["top"].set_visible(False)
+        axes[1].spines["right"].set_visible(False)
+        _save_figure(fig, model_output_dir / "figures" / "training_curves")
+        return
+
     epochs_train = []
     train_loss = []
     epochs_eval = []

@@ -1,21 +1,16 @@
 {
   "model_name": "hfl/chinese-roberta-wwm-ext",
-  "train_size": 4751,
-  "test_size": 1188,
+  "train_size": 5345.1,
+  "test_size": 593.9,
   "metrics": {
-    "eval_loss": 0.7484966516494751,
-    "eval_accuracy": 0.8257575757575758,
-    "eval_precision_weighted": 0.8246883558471086,
-    "eval_recall_weighted": 0.8257575757575758,
-    "eval_f1_weighted": 0.8247994163207694,
-    "eval_precision_macro": 0.8297775979896297,
-    "eval_recall_macro": 0.8233340328896365,
-    "eval_f1_macro": 0.8261720654463431,
-    "eval_support_total": 1188.0,
-    "eval_runtime": 1.0309,
-    "eval_samples_per_second": 1152.375,
-    "eval_steps_per_second": 144.532,
-    "epoch": 10.0
+    "eval_accuracy": 0.8280855362855699,
+    "eval_precision_weighted": 0.8272240582101315,
+    "eval_recall_weighted": 0.8280855362855699,
+    "eval_f1_weighted": 0.827579407410361,
+    "eval_precision_macro": 0.8260567250944851,
+    "eval_recall_macro": 0.8255944405842927,
+    "eval_f1_macro": 0.8257530993313676,
+    "eval_support_total": 5939.0
   },
   "labels": {
     "0": "negative",
@@ -24,11 +19,11 @@
   },
   "dataset_summary": {
     "total_examples": 5939,
-    "train_size": 4751,
-    "test_size": 1188,
+    "train_size": 5345.1,
+    "test_size": 593.9,
     "split_ratio": {
-      "train": 0.8,
-      "test": 0.2
+      "train": 0.9,
+      "test": 0.1
     },
     "label_distribution": {
       "all": {
@@ -37,14 +32,14 @@
         "positive": 2726
       },
       "train": {
-        "negative": 1061,
-        "neutral": 1509,
-        "positive": 2181
+        "negative": 1194.3,
+        "neutral": 1697.4,
+        "positive": 2453.4
       },
       "test": {
-        "negative": 266,
-        "neutral": 377,
-        "positive": 545
+        "negative": 132.7,
+        "neutral": 188.6,
+        "positive": 272.6
       }
     },
     "text_length_characters": {
@@ -56,18 +51,18 @@
         "median": 17
       },
       "train": {
-        "count": 4751,
+        "count": 53451,
         "min": 1,
         "max": 3049,
-        "mean": 39.6874,
+        "mean": 38.5553,
         "median": 17
       },
       "test": {
-        "count": 1188,
+        "count": 5939,
         "min": 1,
-        "max": 2170,
-        "mean": 34.0278,
-        "median": 17.0
+        "max": 3049,
+        "mean": 38.5553,
+        "median": 17
       }
     }
   },
@@ -85,6 +80,7 @@
     "learning_rate": 2e-05,
     "weight_decay": 0.01,
     "test_size": 0.2,
+    "cross_validation_folds": 10,
     "seed": 42,
     "corpus_positive_threshold": 0.05,
     "corpus_negative_threshold": -0.05,
@@ -98,53 +94,300 @@
   },
   "token_length_summary": {
     "train": {
-      "count": 4751,
+      "count": 53451,
       "min": 3,
       "max": 256,
-      "mean": 31.3496,
-      "median": 18
+      "mean": 31.0157,
+      "median": 17
     },
     "test": {
-      "count": 1188,
+      "count": 5939,
       "min": 3,
       "max": 256,
-      "mean": 29.6801,
-      "median": 17.0
+      "mean": 31.0157,
+      "median": 17
     }
   },
-  "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/checkpoints/checkpoint-1782",
-  "best_metric": 0.8247994163207694,
+  "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_07/checkpoints/checkpoint-2007",
+  "best_metric": 0.8387321941763661,
   "classification_report": {
     "negative": {
-      "precision": 0.89272030651341,
-      "recall": 0.8759398496240601,
-      "f1-score": 0.8842504743833017,
-      "support": 266.0
+      "precision": 0.8601346297681376,
+      "recall": 0.8666164280331575,
+      "f1-score": 0.8633633633633634,
+      "support": 1327.0
     },
     "neutral": {
-      "precision": 0.7612359550561798,
-      "recall": 0.7188328912466844,
-      "f1-score": 0.7394270122783083,
-      "support": 377.0
+      "precision": 0.7610474631751227,
+      "recall": 0.73966065747614,
+      "f1-score": 0.7502016671148158,
+      "support": 1886.0
     },
     "positive": {
-      "precision": 0.8353765323992994,
-      "recall": 0.8752293577981651,
-      "f1-score": 0.8548387096774194,
-      "support": 545.0
+      "precision": 0.856988082340195,
+      "recall": 0.8705062362435804,
+      "f1-score": 0.8636942675159236,
+      "support": 2726.0
     },
-    "accuracy": 0.8257575757575758,
+    "accuracy": 0.8280855362855699,
     "macro avg": {
-      "precision": 0.8297775979896297,
-      "recall": 0.8233340328896365,
-      "f1-score": 0.8261720654463431,
-      "support": 1188.0
+      "precision": 0.8260567250944851,
+      "recall": 0.8255944405842927,
+      "f1-score": 0.8257530993313676,
+      "support": 5939.0
     },
     "weighted avg": {
-      "precision": 0.8246883558471086,
-      "recall": 0.8257575757575758,
-      "f1-score": 0.8247994163207694,
-      "support": 1188.0
+      "precision": 0.8272240582101315,
+      "recall": 0.8280855362855699,
+      "f1-score": 0.827579407410361,
+      "support": 5939.0
     }
+  },
+  "cross_validation": {
+    "num_folds": 10,
+    "average_train_size": 5345.1,
+    "average_eval_size": 593.9,
+    "average_train_label_distribution": {
+      "negative": 1194.3,
+      "neutral": 1697.4,
+      "positive": 2453.4
+    },
+    "average_eval_label_distribution": {
+      "negative": 132.7,
+      "neutral": 188.6,
+      "positive": 272.6
+    },
+    "metric_means": {
+      "eval_loss": 1.113405,
+      "eval_accuracy": 0.828087,
+      "eval_precision_macro": 0.827236,
+      "eval_recall_macro": 0.825568,
+      "eval_f1_macro": 0.82558,
+      "eval_precision_weighted": 0.828161,
+      "eval_recall_weighted": 0.828087,
+      "eval_f1_weighted": 0.827444
+    },
+    "metric_stds": {
+      "eval_loss": 0.190801,
+      "eval_accuracy": 0.008577,
+      "eval_precision_macro": 0.008777,
+      "eval_recall_macro": 0.00825,
+      "eval_f1_macro": 0.007582,
+      "eval_precision_weighted": 0.009484,
+      "eval_recall_weighted": 0.008577,
+      "eval_f1_weighted": 0.008962
+    },
+    "folds": [
+      {
+        "fold": 1,
+        "seed": 43,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_01/checkpoints/checkpoint-6021",
+        "best_metric": 0.8254531535358336,
+        "eval_loss": 1.2225958108901978,
+        "eval_accuracy": 0.8265993265993266,
+        "eval_precision_weighted": 0.8248328975941064,
+        "eval_recall_weighted": 0.8265993265993266,
+        "eval_f1_weighted": 0.8254531535358336,
+        "eval_precision_macro": 0.8223462136892107,
+        "eval_recall_macro": 0.8238620282293295,
+        "eval_f1_macro": 0.8228241070721469,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.5077,
+        "eval_samples_per_second": 1169.977,
+        "eval_steps_per_second": 147.724,
+        "epoch": 10.0
+      },
+      {
+        "fold": 2,
+        "seed": 44,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_02/checkpoints/checkpoint-6021",
+        "best_metric": 0.8304149607115106,
+        "eval_loss": 1.2763473987579346,
+        "eval_accuracy": 0.82996632996633,
+        "eval_precision_weighted": 0.8314630615488612,
+        "eval_recall_weighted": 0.82996632996633,
+        "eval_f1_weighted": 0.8304149607115106,
+        "eval_precision_macro": 0.8334936853777238,
+        "eval_recall_macro": 0.8241129282562653,
+        "eval_f1_macro": 0.8283910956125178,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.5582,
+        "eval_samples_per_second": 1064.08,
+        "eval_steps_per_second": 134.354,
+        "epoch": 10.0
+      },
+      {
+        "fold": 3,
+        "seed": 45,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_03/checkpoints/checkpoint-3345",
+        "best_metric": 0.8150688259062157,
+        "eval_loss": 1.1379759311676025,
+        "eval_accuracy": 0.8181818181818182,
+        "eval_precision_weighted": 0.815992256397054,
+        "eval_recall_weighted": 0.8181818181818182,
+        "eval_f1_weighted": 0.8150688259062157,
+        "eval_precision_macro": 0.8145094119606863,
+        "eval_recall_macro": 0.8171964280586902,
+        "eval_f1_macro": 0.8136624543431004,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.5011,
+        "eval_samples_per_second": 1185.424,
+        "eval_steps_per_second": 149.675,
+        "epoch": 10.0
+      },
+      {
+        "fold": 4,
+        "seed": 46,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_04/checkpoints/checkpoint-6021",
+        "best_metric": 0.8229314237744197,
+        "eval_loss": 1.3315049409866333,
+        "eval_accuracy": 0.8232323232323232,
+        "eval_precision_weighted": 0.8227359336037358,
+        "eval_recall_weighted": 0.8232323232323232,
+        "eval_f1_weighted": 0.8229314237744197,
+        "eval_precision_macro": 0.8195397343815835,
+        "eval_recall_macro": 0.8215087381754048,
+        "eval_f1_macro": 0.8204587015695134,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.544,
+        "eval_samples_per_second": 1091.852,
+        "eval_steps_per_second": 137.86,
+        "epoch": 10.0
+      },
+      {
+        "fold": 5,
+        "seed": 47,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_05/checkpoints/checkpoint-2007",
+        "best_metric": 0.8358545545927721,
+        "eval_loss": 0.7282058596611023,
+        "eval_accuracy": 0.835016835016835,
+        "eval_precision_weighted": 0.8372026338849439,
+        "eval_recall_weighted": 0.835016835016835,
+        "eval_f1_weighted": 0.8358545545927721,
+        "eval_precision_macro": 0.8348039863204425,
+        "eval_recall_macro": 0.8338544171877506,
+        "eval_f1_macro": 0.8340720676051538,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.5041,
+        "eval_samples_per_second": 1178.284,
+        "eval_steps_per_second": 148.773,
+        "epoch": 10.0
+      },
+      {
+        "fold": 6,
+        "seed": 48,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_06/checkpoints/checkpoint-4014",
+        "best_metric": 0.8362765518744949,
+        "eval_loss": 1.0919510126113892,
+        "eval_accuracy": 0.8367003367003367,
+        "eval_precision_weighted": 0.8359859955820371,
+        "eval_recall_weighted": 0.8367003367003367,
+        "eval_f1_weighted": 0.8362765518744949,
+        "eval_precision_macro": 0.8324951330304997,
+        "eval_recall_macro": 0.8331236664569998,
+        "eval_f1_macro": 0.8327386097350497,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.5387,
+        "eval_samples_per_second": 1102.626,
+        "eval_steps_per_second": 139.22,
+        "epoch": 10.0
+      },
+      {
+        "fold": 7,
+        "seed": 49,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_07/checkpoints/checkpoint-2007",
+        "best_metric": 0.8387321941763661,
+        "eval_loss": 0.7931516170501709,
+        "eval_accuracy": 0.8383838383838383,
+        "eval_precision_weighted": 0.8415932610610809,
+        "eval_recall_weighted": 0.8383838383838383,
+        "eval_f1_weighted": 0.8387321941763661,
+        "eval_precision_macro": 0.8429665991377071,
+        "eval_recall_macro": 0.8242215014660834,
+        "eval_f1_macro": 0.8318601118607861,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.533,
+        "eval_samples_per_second": 1114.398,
+        "eval_steps_per_second": 140.707,
+        "epoch": 10.0
+      },
+      {
+        "fold": 8,
+        "seed": 50,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_08/checkpoints/checkpoint-4014",
+        "best_metric": 0.8096365016145127,
+        "eval_loss": 1.201701283454895,
+        "eval_accuracy": 0.8097643097643098,
+        "eval_precision_weighted": 0.8098428844900618,
+        "eval_recall_weighted": 0.8097643097643098,
+        "eval_f1_weighted": 0.8096365016145127,
+        "eval_precision_macro": 0.8156025985663082,
+        "eval_recall_macro": 0.8086614275339765,
+        "eval_f1_macro": 0.8119510244877562,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.5342,
+        "eval_samples_per_second": 1112.041,
+        "eval_steps_per_second": 140.409,
+        "epoch": 10.0
+      },
+      {
+        "fold": 9,
+        "seed": 51,
+        "train_size": 5345,
+        "eval_size": 594,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_09/checkpoints/checkpoint-4014",
+        "best_metric": 0.8277925224477902,
+        "eval_loss": 1.1026965379714966,
+        "eval_accuracy": 0.8282828282828283,
+        "eval_precision_weighted": 0.8274337726555557,
+        "eval_recall_weighted": 0.8282828282828283,
+        "eval_f1_weighted": 0.8277925224477902,
+        "eval_precision_macro": 0.8311316059142145,
+        "eval_recall_macro": 0.8319791854363577,
+        "eval_f1_macro": 0.8314852944866367,
+        "eval_support_total": 594.0,
+        "eval_runtime": 0.5442,
+        "eval_samples_per_second": 1091.415,
+        "eval_steps_per_second": 137.805,
+        "epoch": 10.0
+      },
+      {
+        "fold": 10,
+        "seed": 52,
+        "train_size": 5346,
+        "eval_size": 593,
+        "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/fold_10/checkpoints/checkpoint-4683",
+        "best_metric": 0.8322799182825202,
+        "eval_loss": 1.2479243278503418,
+        "eval_accuracy": 0.8347386172006745,
+        "eval_precision_weighted": 0.8345258730551357,
+        "eval_recall_weighted": 0.8347386172006745,
+        "eval_f1_weighted": 0.8322799182825202,
+        "eval_precision_macro": 0.8254694181074549,
+        "eval_recall_macro": 0.8371640929608125,
+        "eval_f1_macro": 0.8283545229005314,
+        "eval_support_total": 593.0,
+        "eval_runtime": 0.5428,
+        "eval_samples_per_second": 1092.452,
+        "eval_steps_per_second": 138.168,
+        "epoch": 10.0
+      }
+    ]
   }
 }

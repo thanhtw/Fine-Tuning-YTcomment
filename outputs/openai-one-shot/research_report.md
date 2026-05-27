@@ -14,39 +14,39 @@
 
 - Total examples: `5939`
 - Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
 - Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
 - Representation summary (train): `{'count': 4751, 'note': 'No local fine-tuning stage for OpenAI prompt inference.'}`
 - Representation summary (test): `{'characters': {'count': 1188, 'min': 1, 'max': 2170, 'mean': 34.0278, 'median': 17.0}, 'prompt_example_count': 1}`
+- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
+- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.7433 |
-| Macro Precision | 0.7363 |
-| Macro Recall | 0.7279 |
-| Macro F1 | 0.7268 |
-| Weighted Precision | 0.7373 |
-| Weighted Recall | 0.7433 |
-| Weighted F1 | 0.7347 |
+| Accuracy | 0.7466 |
+| Macro Precision | 0.7399 |
+| Macro Recall | 0.7319 |
+| Macro F1 | 0.7306 |
+| Weighted Precision | 0.7407 |
+| Weighted Recall | 0.7466 |
+| Weighted F1 | 0.7381 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.7636 | 0.7895 | 0.7763 | 266 |
-| neutral | 0.6842 | 0.5172 | 0.5891 | 377 |
-| positive | 0.7611 | 0.8771 | 0.815 | 545 |
+| negative | 0.7681 | 0.797 | 0.7823 | 266 |
+| neutral | 0.6877 | 0.5199 | 0.5921 | 377 |
+| positive | 0.764 | 0.8789 | 0.8174 | 545 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 210 | 35 | 21 |
-| neutral | 53 | 195 | 129 |
-| positive | 12 | 55 | 478 |
+| negative | 212 | 35 | 19 |
+| neutral | 52 | 196 | 129 |
+| positive | 12 | 54 | 479 |
 
 ## 6. Error Analysis Preview
 
