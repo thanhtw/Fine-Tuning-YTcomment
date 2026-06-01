@@ -2,6 +2,7 @@
   "model_name": "Corpus Lexicon Baseline",
   "train_size": 4751,
   "test_size": 1188,
+  "split_ratio_label": "80/20",
   "metrics": {
     "accuracy": 0.5353535353535354,
     "precision_weighted": 0.5118653108626371,
@@ -80,17 +81,20 @@
     "learning_rate": 2e-05,
     "weight_decay": 0.01,
     "test_size": 0.2,
+    "test_sizes": [
+      0.2,
+      0.3,
+      0.4
+    ],
     "cross_validation_folds": 10,
     "seed": 42,
     "corpus_positive_threshold": 0.05,
     "corpus_negative_threshold": -0.05,
-    "openai_inference_modes": [
-      "few-shot",
-      "one-shot"
-    ],
+    "openai_inference_modes": [],
     "openai_model_name": "gpt-5.4-nano-2026-03-17",
     "openai_temperature": 0.3,
     "openai_max_tokens": 100,
+    "save_model_artifacts": false,
     "corpus_entry_count": 28799,
     "corpus_fields": [
       "score",

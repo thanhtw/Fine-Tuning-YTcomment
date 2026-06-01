@@ -12,11 +12,22 @@ def metric_value(metrics: dict[str, float], primary: str, fallback: str) -> floa
 def load_saved_result(output_dir: Path, display_name: str, method_type: str) -> dict[str, object]:
     metrics_path = output_dir / "metrics.json"
     payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+    dataset_summary = payload.get("dataset_summary", {})
+    split_ratio = dataset_summary.get("split_ratio", {})
+    train_ratio = float(split_ratio.get("train", 0.0))
+    test_ratio = float(split_ratio.get("test", 0.0))
+    base_display_name = payload.get("base_display_name")
+    if not base_display_name:
+        base_display_name = display_name.rsplit(" (", 1)[0] if method_type == "transformer" else display_name
     return {
         "display_name": display_name,
+        "base_display_name": base_display_name,
         "method_type": method_type,
         "metrics": payload["metrics"],
         "output_dir": output_dir,
+        "train_ratio": train_ratio,
+        "test_ratio": test_ratio,
+        "split_ratio_label": payload.get("split_ratio_label", f"{train_ratio:.2f}/{test_ratio:.2f}"),
     }
 
 
@@ -27,7 +38,11 @@ def save_model_comparison(output_dir: Path, results: list[dict[str, object]]) ->
         rows.append(
             {
                 "method": result["display_name"],
+                "base_method": result.get("base_display_name", result["display_name"]),
                 "type": result["method_type"],
+                "split_ratio": result.get("split_ratio_label", ""),
+                "train_ratio": round(float(result.get("train_ratio", 0.0)), 4),
+                "test_ratio": round(float(result.get("test_ratio", 0.0)), 4),
                 "accuracy": round(metric_value(metrics, "eval_accuracy", "accuracy"), 4),
                 "macro_precision": round(metric_value(metrics, "eval_precision_macro", "precision_macro"), 4),
                 "macro_recall": round(metric_value(metrics, "eval_recall_macro", "recall_macro"), 4),
@@ -49,7 +64,11 @@ def save_model_comparison(output_dir: Path, results: list[dict[str, object]]) ->
             csv_file,
             fieldnames=[
                 "method",
+                "base_method",
                 "type",
+                "split_ratio",
+                "train_ratio",
+                "test_ratio",
                 "accuracy",
                 "macro_precision",
                 "macro_recall",
@@ -86,13 +105,13 @@ def save_model_comparison(output_dir: Path, results: list[dict[str, object]]) ->
             "",
             "## Comparison Table",
             "",
-            "| Method | Type | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted Precision | Weighted Recall | Weighted F1 |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+            "| Method | Type | Split Ratio | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted Precision | Weighted Recall | Weighted F1 |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
     )
     for row in rows:
         markdown_lines.append(
-            f"| {row['method']} | {row['type']} | {row['accuracy']} | {row['macro_precision']} | "
+            f"| {row['method']} | {row['type']} | {row['split_ratio']} | {row['accuracy']} | {row['macro_precision']} | "
             f"{row['macro_recall']} | {row['macro_f1']} | {row['weighted_precision']} | "
             f"{row['weighted_recall']} | {row['weighted_f1']} |"
         )

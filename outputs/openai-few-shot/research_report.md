@@ -24,29 +24,29 @@
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.7458 |
-| Macro Precision | 0.7452 |
-| Macro Recall | 0.7247 |
-| Macro F1 | 0.7263 |
-| Weighted Precision | 0.7416 |
-| Weighted Recall | 0.7458 |
-| Weighted F1 | 0.7344 |
+| Accuracy | 0.7407 |
+| Macro Precision | 0.7383 |
+| Macro Recall | 0.7197 |
+| Macro F1 | 0.7222 |
+| Weighted Precision | 0.735 |
+| Weighted Recall | 0.7407 |
+| Weighted F1 | 0.7305 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.7863 | 0.7744 | 0.7803 | 266 |
-| neutral | 0.7019 | 0.4934 | 0.5794 | 377 |
-| positive | 0.7474 | 0.9064 | 0.8192 | 545 |
+| negative | 0.7899 | 0.7632 | 0.7763 | 266 |
+| neutral | 0.6763 | 0.4987 | 0.574 | 377 |
+| positive | 0.7489 | 0.8972 | 0.8164 | 545 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 206 | 36 | 24 |
-| neutral | 48 | 186 | 143 |
-| positive | 8 | 43 | 494 |
+| negative | 203 | 41 | 22 |
+| neutral | 47 | 188 | 142 |
+| positive | 7 | 49 | 489 |
 
 ## 6. Error Analysis Preview
 

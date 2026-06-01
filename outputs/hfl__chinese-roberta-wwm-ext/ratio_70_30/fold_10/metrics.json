@@ -1,0 +1,155 @@
+{
+  "model_name": "hfl/chinese-roberta-wwm-ext (70/30, fold 10/10)",
+  "train_size": 4157,
+  "test_size": 1782,
+  "split_ratio_label": "69.99/30.01",
+  "metrics": {
+    "eval_loss": 1.2803939580917358,
+    "eval_accuracy": 0.8226711560044894,
+    "eval_precision_weighted": 0.8212299241857869,
+    "eval_recall_weighted": 0.8226711560044894,
+    "eval_f1_weighted": 0.8215247149274512,
+    "eval_precision_macro": 0.8166067952099629,
+    "eval_recall_macro": 0.8222393266640481,
+    "eval_f1_macro": 0.8188943400741894,
+    "eval_support_total": 1782.0,
+    "eval_runtime": 1.6719,
+    "eval_samples_per_second": 1065.826,
+    "eval_steps_per_second": 133.378,
+    "epoch": 10.0
+  },
+  "labels": {
+    "0": "negative",
+    "1": "neutral",
+    "2": "positive"
+  },
+  "dataset_summary": {
+    "total_examples": 5939,
+    "train_size": 4157,
+    "test_size": 1782,
+    "split_ratio": {
+      "train": 0.6999,
+      "test": 0.3001
+    },
+    "label_distribution": {
+      "all": {
+        "negative": 1327,
+        "neutral": 1886,
+        "positive": 2726
+      },
+      "train": {
+        "negative": 929,
+        "neutral": 1320,
+        "positive": 1908
+      },
+      "test": {
+        "negative": 398,
+        "neutral": 566,
+        "positive": 818
+      }
+    },
+    "text_length_characters": {
+      "all": {
+        "count": 5939,
+        "min": 1,
+        "max": 3049,
+        "mean": 38.5553,
+        "median": 17
+      },
+      "train": {
+        "count": 4157,
+        "min": 1,
+        "max": 3049,
+        "mean": 38.2937,
+        "median": 17
+      },
+      "test": {
+        "count": 1782,
+        "min": 1,
+        "max": 2836,
+        "mean": 39.1655,
+        "median": 17.0
+      }
+    }
+  },
+  "config": {
+    "data_path": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx",
+    "corpus_path": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/opinion_word_utf8.csv",
+    "output_dir": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs",
+    "models": [
+      "bert-base-chinese",
+      "hfl/chinese-roberta-wwm-ext"
+    ],
+    "max_length": 256,
+    "batch_size": 8,
+    "epochs": 10,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "test_size": 0.2,
+    "test_sizes": [
+      0.2,
+      0.3,
+      0.4
+    ],
+    "cross_validation_folds": 10,
+    "seed": 42,
+    "corpus_positive_threshold": 0.05,
+    "corpus_negative_threshold": -0.05,
+    "openai_inference_modes": [],
+    "openai_model_name": "gpt-5.4-nano-2026-03-17",
+    "openai_temperature": 0.3,
+    "openai_max_tokens": 100,
+    "save_model_artifacts": false
+  },
+  "token_length_summary": {
+    "train": {
+      "count": 4157,
+      "min": 3,
+      "max": 256,
+      "mean": 30.9935,
+      "median": 17
+    },
+    "test": {
+      "count": 1782,
+      "min": 3,
+      "max": 256,
+      "mean": 31.0673,
+      "median": 18.0
+    }
+  },
+  "best_checkpoint": null,
+  "best_metric": 0.8267271830461114,
+  "classification_report": {
+    "negative": {
+      "precision": 0.8301886792452831,
+      "recall": 0.8844221105527639,
+      "f1-score": 0.8564476885644768,
+      "support": 398.0
+    },
+    "neutral": {
+      "precision": 0.7612781954887218,
+      "recall": 0.715547703180212,
+      "f1-score": 0.7377049180327869,
+      "support": 566.0
+    },
+    "positive": {
+      "precision": 0.8583535108958837,
+      "recall": 0.8667481662591687,
+      "f1-score": 0.8625304136253041,
+      "support": 818.0
+    },
+    "accuracy": 0.8226711560044894,
+    "macro avg": {
+      "precision": 0.8166067952099629,
+      "recall": 0.8222393266640481,
+      "f1-score": 0.8188943400741894,
+      "support": 1782.0
+    },
+    "weighted avg": {
+      "precision": 0.8212299241857869,
+      "recall": 0.8226711560044894,
+      "f1-score": 0.8215247149274512,
+      "support": 1782.0
+    }
+  }
+}

@@ -11,6 +11,23 @@ def slugify_model_name(model_name: str) -> str:
     return model_name.replace("/", "__")
 
 
+def _format_ratio_percent(value: float) -> str:
+    percentage = round(value * 100, 4)
+    if abs(percentage - round(percentage)) < 1e-9:
+        return str(int(round(percentage)))
+    return f"{percentage:.2f}".rstrip("0").rstrip(".")
+
+
+def format_split_ratio_label(test_size: float) -> str:
+    return f"{_format_ratio_percent(1 - test_size)}/{_format_ratio_percent(test_size)}"
+
+
+def slugify_split_ratio(test_size: float) -> str:
+    train_ratio = _format_ratio_percent(1 - test_size).replace(".", "p")
+    test_ratio = _format_ratio_percent(test_size).replace(".", "p")
+    return f"ratio_{train_ratio}_{test_ratio}"
+
+
 def summarize_numeric(values: list[int | float]) -> dict[str, float | int]:
     if not values:
         return {"count": 0, "min": 0, "max": 0, "mean": 0.0, "median": 0.0}
@@ -318,7 +335,8 @@ def save_markdown_report(
     if cross_validation_summary:
         setup_lines.extend(
             [
-                f"- Validation strategy: `{cross_validation_summary['num_folds']}`-fold stratified cross-validation",
+                f"- Validation strategy: `{cross_validation_summary['validation_description']}`",
+                f"- Train/test ratio per split: `{cross_validation_summary['split_ratio_label']}`",
                 f"- Average fold train/eval size: `{cross_validation_summary['average_train_size']}` / "
                 f"`{cross_validation_summary['average_eval_size']}`",
             ]
@@ -360,6 +378,7 @@ def save_markdown_report(
                 f"`{cross_validation_summary['average_train_label_distribution']}`",
                 f"- Average eval label distribution per fold: "
                 f"`{cross_validation_summary['average_eval_label_distribution']}`",
+                f"- Split ratio label: `{cross_validation_summary['split_ratio_label']}`",
                 f"- Fold metric means: `{cross_validation_summary['metric_means']}`",
                 f"- Fold metric stds: `{cross_validation_summary['metric_stds']}`",
             ]
@@ -461,6 +480,11 @@ def save_report(
         "model_name": model_name,
         "train_size": dataset_summary["train_size"],
         "test_size": dataset_summary["test_size"],
+        "split_ratio_label": (
+            cross_validation_summary["split_ratio_label"]
+            if cross_validation_summary
+            else format_split_ratio_label(float(dataset_summary["split_ratio"]["test"]))
+        ),
         "metrics": metrics,
         "labels": id_to_label,
         "dataset_summary": dataset_summary,

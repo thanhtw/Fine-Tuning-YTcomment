@@ -90,7 +90,7 @@ def plot_model_comparison(output_dir: Path) -> None:
 
     rows = _read_csv_rows(comparison_path)
     methods = [row["method"] for row in rows]
-    colors = [METHOD_COLORS.get(method, "#4C72B0") for method in methods]
+    colors = [METHOD_COLORS.get(row.get("base_method", row["method"]), "#4C72B0") for row in rows]
 
     metric_names = [
         ("accuracy", "Accuracy"),
@@ -107,7 +107,7 @@ def plot_model_comparison(output_dir: Path) -> None:
         for xpos, value in zip(x + offset, values):
             ax.text(xpos, value + 0.01, f"{value:.3f}", ha="center", va="bottom", fontsize=8)
     ax.set_xticks(x)
-    ax.set_xticklabels(methods, rotation=10)
+    ax.set_xticklabels(methods, rotation=20, ha="right")
     ax.set_ylim(0, 1.0)
     ax.set_ylabel("Score")
     ax.set_title("Overall Performance Comparison")
@@ -142,7 +142,13 @@ def plot_per_class_comparison(output_dir: Path, results: list[dict[str, object]]
         rows = _read_csv_rows(metrics_path)
         label_to_f1 = {row["label"]: float(row["f1-score"]) for row in rows}
         all_labels = [row["label"] for row in rows]
-        method_tables.append((result["display_name"], label_to_f1))
+        method_tables.append(
+            (
+                result["display_name"],
+                result.get("base_display_name", result["display_name"]),
+                label_to_f1,
+            )
+        )
 
     if not method_tables or not all_labels:
         return
@@ -150,7 +156,7 @@ def plot_per_class_comparison(output_dir: Path, results: list[dict[str, object]]
     x = np.arange(len(all_labels))
     width = 0.8 / len(method_tables)
     fig, ax = plt.subplots(figsize=(10, 5.5))
-    for index, (method, label_to_f1) in enumerate(method_tables):
+    for index, (method, base_method, label_to_f1) in enumerate(method_tables):
         offset = (index - (len(method_tables) - 1) / 2) * width
         values = [label_to_f1[label] for label in all_labels]
         ax.bar(
@@ -158,7 +164,7 @@ def plot_per_class_comparison(output_dir: Path, results: list[dict[str, object]]
             values,
             width,
             label=method,
-            color=METHOD_COLORS.get(method, "#4C72B0"),
+            color=METHOD_COLORS.get(base_method, "#4C72B0"),
             alpha=0.9,
         )
     ax.set_xticks(x)

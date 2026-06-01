@@ -15,6 +15,7 @@ DEFAULT_MODELS = [
     "bert-base-chinese",
     "hfl/chinese-roberta-wwm-ext",
 ]
+DEFAULT_TEST_SIZES = [0.2, 0.3, 0.4]
 
 
 @dataclass
@@ -29,6 +30,7 @@ class AppConfig:
     learning_rate: float
     weight_decay: float
     test_size: float
+    test_sizes: list[float]
     cross_validation_folds: int
     seed: int
     corpus_positive_threshold: float
@@ -37,6 +39,7 @@ class AppConfig:
     openai_model_name: str | None
     openai_temperature: float
     openai_max_tokens: int
+    save_model_artifacts: bool
 
 
 def _split_models(raw_value: str) -> list[str]:
@@ -70,6 +73,29 @@ def _split_items(raw_value: str) -> list[str]:
     return [item.strip() for item in raw_value.split(",") if item.strip()]
 
 
+def _env_flag(name: str, default: bool = False) -> bool:
+    raw_value = os.getenv(name)
+    if raw_value is None:
+        return default
+    return raw_value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _split_floats(raw_value: str) -> list[float]:
+    return [float(item.strip()) for item in raw_value.split(",") if item.strip()]
+
+
+def _validate_test_sizes(test_sizes: list[float]) -> list[float]:
+    if not test_sizes:
+        raise ValueError("At least one test split ratio must be provided.")
+
+    validated: list[float] = []
+    for value in test_sizes:
+        if not 0 < value < 1:
+            raise ValueError(f"Invalid test split ratio '{value}'. Ratios must be between 0 and 1.")
+        validated.append(value)
+    return validated
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Fine-tune BERT and RoBERTa models on the YT comment dataset."
@@ -85,6 +111,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--learning-rate", type=float, help="Override learning rate.")
     parser.add_argument("--weight-decay", type=float, help="Override weight decay.")
     parser.add_argument("--test-size", type=float, help="Override test split ratio.")
+    parser.add_argument(
+        "--test-sizes",
+        nargs="+",
+        type=float,
+        help="Override one or more test split ratios for transformer repeated cross-validation.",
+    )
     parser.add_argument(
         "--cross-validation-folds",
         type=int,
@@ -105,7 +137,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--openai-inference-modes",
         nargs="+",
         choices=["few-shot", "one-shot"],
-        help="Optional OpenAI prompt-based evaluation modes to add to the training comparison.",
+        help="Optional OpenAI prompt-based evaluation modes to add explicitly to the training comparison.",
     )
     parser.add_argument(
         "--openai-temperature",
@@ -120,7 +152,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--skip-openai",
         action="store_true",
-        help="Disable OpenAI few-shot/one-shot evaluation even when .env has OpenAI credentials.",
+        help="Disable OpenAI few-shot/one-shot evaluation when it is explicitly requested.",
+    )
+    parser.add_argument(
+        "--save-model-artifacts",
+        action="store_true",
+        help="Persist transformer checkpoints and saved model weights for each fold.",
     )
     return parser.parse_args(argv)
 
@@ -132,11 +169,17 @@ def load_config(argv: Sequence[str] | None = None) -> AppConfig:
 
     openai_api_key = _env_first(["OpenAI_API_KEY", "OPENAI_API_KEY"])
     openai_model_name = _env_first(["OpenAI_MODEL_NAME", "OPENAI_MODEL_NAME"])
-    default_openai_modes = "few-shot,one-shot" if openai_api_key and openai_model_name else ""
-    openai_inference_modes = [] if args.skip_openai else (
-        args.openai_inference_modes
-        or _split_items(_env_value("OPENAI_INFERENCE_MODES", default_openai_modes))
-    )
+    openai_inference_modes = [] if args.skip_openai else (args.openai_inference_modes or [])
+    configured_test_sizes = args.test_sizes
+    if configured_test_sizes is None:
+        raw_test_sizes = os.getenv("TEST_SIZES")
+        if raw_test_sizes:
+            configured_test_sizes = _split_floats(raw_test_sizes)
+        elif args.test_size is not None:
+            configured_test_sizes = [args.test_size]
+        else:
+            configured_test_sizes = list(DEFAULT_TEST_SIZES)
+    test_sizes = _validate_test_sizes(configured_test_sizes)
 
     models = args.models or _split_models(_env_value("MODELS", ",".join(DEFAULT_MODELS)))
     return AppConfig(
@@ -151,7 +194,8 @@ def load_config(argv: Sequence[str] | None = None) -> AppConfig:
         epochs=_pick(args.epochs, int(_env_value("EPOCHS", "3"))),
         learning_rate=_pick(args.learning_rate, float(_env_value("LEARNING_RATE", "2e-5"))),
         weight_decay=_pick(args.weight_decay, float(_env_value("WEIGHT_DECAY", "0.01"))),
-        test_size=_pick(args.test_size, float(_env_value("TEST_SIZE", "0.2"))),
+        test_size=test_sizes[0],
+        test_sizes=test_sizes,
         cross_validation_folds=_pick(
             args.cross_validation_folds,
             int(_env_value("CROSS_VALIDATION_FOLDS", "10")),
@@ -169,4 +213,5 @@ def load_config(argv: Sequence[str] | None = None) -> AppConfig:
         openai_model_name=openai_model_name,
         openai_temperature=_pick(args.openai_temperature, float(_env_value("OPENAI_TEMPERATURE", "0.3"))),
         openai_max_tokens=_pick(args.openai_max_tokens, int(_env_value("OPENAI_MAX_TOKENS", "100"))),
+        save_model_artifacts=args.save_model_artifacts or _env_flag("SAVE_MODEL_ARTIFACTS", False),
     )

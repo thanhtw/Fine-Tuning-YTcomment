@@ -16,8 +16,10 @@ def main() -> None:
     results = []
     candidate_methods = [
         ("corpus-lexicon-baseline", "Corpus Lexicon Baseline", "corpus"),
-        ("bert-base-chinese", "bert-base-chinese", "transformer"),
-        ("hfl__chinese-roberta-wwm-ext", "hfl/chinese-roberta-wwm-ext", "transformer"),
+    ]
+    transformer_dirs = [
+        ("bert-base-chinese", "bert-base-chinese"),
+        ("hfl__chinese-roberta-wwm-ext", "hfl/chinese-roberta-wwm-ext"),
     ]
 
     for folder_name, display_name, method_type in candidate_methods:
@@ -25,6 +27,28 @@ def main() -> None:
         metrics_path = model_dir / "metrics.json"
         if metrics_path.exists():
             results.append(load_saved_result(model_dir, display_name, method_type))
+
+    for folder_name, display_name in transformer_dirs:
+        model_dir = output_dir / folder_name
+        ratio_dirs = sorted(path for path in model_dir.glob("ratio_*") if path.is_dir())
+        if ratio_dirs:
+            for ratio_dir in ratio_dirs:
+                metrics_path = ratio_dir / "metrics.json"
+                if not metrics_path.exists():
+                    continue
+                ratio_label = ratio_dir.name.removeprefix("ratio_").replace("_", "/").replace("p", ".")
+                results.append(
+                    load_saved_result(
+                        ratio_dir,
+                        f"{display_name} ({ratio_label})",
+                        "transformer",
+                    )
+                )
+            continue
+
+        metrics_path = model_dir / "metrics.json"
+        if metrics_path.exists():
+            results.append(load_saved_result(model_dir, display_name, "transformer"))
 
     generate_visualizations(output_dir, results)
     print(f"Saved figures under: {output_dir / 'figures'}")

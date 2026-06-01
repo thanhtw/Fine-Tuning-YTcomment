@@ -6,7 +6,7 @@ This project compares three sentiment classification approaches on YouTube comme
 2. `hfl/chinese-roberta-wwm-ext`
 3. A corpus-based lexicon baseline using `Data/opinion_word_utf8.csv`
 
-If `.env` contains `OpenAI_API_KEY` and `OpenAI_MODEL_NAME`, the training pipeline also evaluates:
+If you explicitly pass `--openai-inference-modes`, the training pipeline can also evaluate:
 
 4. OpenAI `few-shot` prompting
 5. OpenAI `one-shot` prompting
@@ -21,8 +21,8 @@ The pipeline includes:
 - text preprocessing
 - train/test split with ratio `8:2`
 - corpus-based classification
-- 10-fold cross-validation fine-tuning for BERT
-- 10-fold cross-validation fine-tuning for RoBERTa
+- multi-ratio transformer evaluation with 10 stratified folds per ratio for BERT
+- multi-ratio transformer evaluation with 10 stratified folds per ratio for RoBERTa
 - detailed evaluation reports
 - side-by-side comparison across methods
 
@@ -120,11 +120,13 @@ This will:
 1. load the Excel dataset
 2. split data into train/test with ratio `80/20`
 3. run the corpus baseline on the test split
-4. optionally run OpenAI few-shot and one-shot evaluation when configured in `.env`
-5. fine-tune BERT with 10-fold stratified cross-validation
-6. fine-tune RoBERTa with 10-fold stratified cross-validation
-7. save per-fold and aggregated detailed reports for each method
+4. optionally run OpenAI few-shot and one-shot evaluation only when explicitly requested from the CLI
+5. fine-tune BERT across every configured ratio with 10 stratified folds per ratio
+6. fine-tune RoBERTa across every configured ratio with 10 stratified folds per ratio
+7. save per-fold and per-ratio aggregated detailed reports for each method
 8. generate a comparison report
+
+By default, transformer checkpoints and saved model weights are not written to disk. This keeps multi-fold runs from exhausting storage.
 
 ## Configuration
 
@@ -143,6 +145,7 @@ EPOCHS=3
 LEARNING_RATE=2e-5
 WEIGHT_DECAY=0.01
 TEST_SIZE=0.2
+TEST_SIZES=0.2,0.3,0.4
 CROSS_VALIDATION_FOLDS=10
 SEED=42
 CORPUS_POSITIVE_THRESHOLD=0.05
@@ -152,9 +155,37 @@ OpenAI_MODEL_NAME=your_openai_model_name
 OPENAI_INFERENCE_MODES=few-shot,one-shot
 OPENAI_TEMPERATURE=0.3
 OPENAI_MAX_TOKENS=100
+SAVE_MODEL_ARTIFACTS=false
 ```
 
-OpenAI settings are optional. When both `OpenAI_API_KEY` and `OpenAI_MODEL_NAME` are present, `train_hf_models.py` adds `few-shot` and `one-shot` results to the same comparison report automatically.
+OpenAI settings are optional. `train_hf_models.py` now ignores OpenAI evaluation by default, even if `.env` contains OpenAI credentials or `OPENAI_INFERENCE_MODES`.
+
+To include OpenAI prompting on a specific run, pass it explicitly:
+
+```bash
+conda activate ytcomment-hf
+PYTHONNOUSERSITE=1 python train_hf_models.py --openai-inference-modes few-shot one-shot
+```
+
+`TEST_SIZES` controls the transformer train/test ratios. For example:
+
+- `TEST_SIZES=0.2,0.3,0.4` runs BERT and RoBERTa with `80/20`, `70/30`, and `60/40` splits.
+- `CROSS_VALIDATION_FOLDS=10` keeps 10 stratified evaluation folds for every configured ratio.
+- When `TEST_SIZE` and `TEST_SIZES` are both present, `TEST_SIZES` takes precedence for transformers.
+
+You can also override ratios from the command line. Example:
+
+```bash
+conda activate ytcomment-hf
+PYTHONNOUSERSITE=1 python train_hf_models.py --test-sizes 0.2 0.3 0.4
+```
+
+If you want checkpoints and saved fold models, opt in explicitly:
+
+```bash
+conda activate ytcomment-hf
+PYTHONNOUSERSITE=1 python train_hf_models.py --save-model-artifacts
+```
 
 ### Corpus Thresholds
 
@@ -219,27 +250,37 @@ PYTHONNOUSERSITE=1 python train_hf_models.py \
 
 ### BERT Outputs
 
-- `outputs/bert-base-chinese/research_report.md`
-- `outputs/bert-base-chinese/metrics.json`
-- `outputs/bert-base-chinese/cross_validation_metrics.csv`
-- `outputs/bert-base-chinese/per_class_metrics.csv`
-- `outputs/bert-base-chinese/confusion_matrix.csv`
-- `outputs/bert-base-chinese/training_history.csv`
-- `outputs/bert-base-chinese/misclassified_examples.csv`
-- `outputs/bert-base-chinese/test_predictions.csv`
-- `outputs/bert-base-chinese/fold_01/` ... `outputs/bert-base-chinese/fold_10/`
+- `outputs/bert-base-chinese/ratio_80_20/`
+- `outputs/bert-base-chinese/ratio_70_30/`
+- `outputs/bert-base-chinese/ratio_60_40/`
+- each ratio folder contains:
+  - `research_report.md`
+  - `metrics.json`
+  - `cross_validation_metrics.csv`
+  - `per_class_metrics.csv`
+  - `confusion_matrix.csv`
+  - `training_history.csv`
+  - `misclassified_examples.csv`
+  - `test_predictions.csv`
+  - `fold_01/` ... `fold_10/`
+  - optional `model/` and `checkpoints/` folders only when `SAVE_MODEL_ARTIFACTS=true` or `--save-model-artifacts` is used
 
 ### RoBERTa Outputs
 
-- `outputs/hfl__chinese-roberta-wwm-ext/research_report.md`
-- `outputs/hfl__chinese-roberta-wwm-ext/metrics.json`
-- `outputs/hfl__chinese-roberta-wwm-ext/cross_validation_metrics.csv`
-- `outputs/hfl__chinese-roberta-wwm-ext/per_class_metrics.csv`
-- `outputs/hfl__chinese-roberta-wwm-ext/confusion_matrix.csv`
-- `outputs/hfl__chinese-roberta-wwm-ext/training_history.csv`
-- `outputs/hfl__chinese-roberta-wwm-ext/misclassified_examples.csv`
-- `outputs/hfl__chinese-roberta-wwm-ext/test_predictions.csv`
-- `outputs/hfl__chinese-roberta-wwm-ext/fold_01/` ... `outputs/hfl__chinese-roberta-wwm-ext/fold_10/`
+- `outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20/`
+- `outputs/hfl__chinese-roberta-wwm-ext/ratio_70_30/`
+- `outputs/hfl__chinese-roberta-wwm-ext/ratio_60_40/`
+- each ratio folder contains:
+  - `research_report.md`
+  - `metrics.json`
+  - `cross_validation_metrics.csv`
+  - `per_class_metrics.csv`
+  - `confusion_matrix.csv`
+  - `training_history.csv`
+  - `misclassified_examples.csv`
+  - `test_predictions.csv`
+  - `fold_01/` ... `fold_10/`
+  - optional `model/` and `checkpoints/` folders only when `SAVE_MODEL_ARTIFACTS=true` or `--save-model-artifacts` is used
 
 ## Comparison
 
@@ -250,6 +291,7 @@ The final comparison is saved in:
 
 The comparison includes:
 
+- split ratio
 - accuracy
 - macro precision
 - macro recall

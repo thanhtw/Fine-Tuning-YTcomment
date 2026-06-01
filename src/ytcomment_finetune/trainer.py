@@ -25,7 +25,9 @@ from ytcomment_finetune.openai_prompting import run_openai_prompting
 from ytcomment_finetune.reporting import (
     build_dataset_summary,
     count_label_ids,
+    format_split_ratio_label,
     save_report,
+    slugify_split_ratio,
     slugify_model_name,
     summarize_numeric,
 )
@@ -136,6 +138,13 @@ def summarize_fold_metrics(fold_metrics: list[dict[str, object]]) -> tuple[dict[
     return metric_means, metric_stds
 
 
+def best_eval_metric_from_history(training_history: list[dict[str, object]], metric_key: str) -> float | None:
+    metric_values = [float(row[metric_key]) for row in training_history if row.get(metric_key) is not None]
+    if not metric_values:
+        return None
+    return max(metric_values)
+
+
 def build_cross_validation_dataset_summary(examples, label_encoder, folds):
     all_texts = [example["text"] for example in examples]
     all_label_ids = [label_encoder.label_to_id[example["label"]] for example in examples]
@@ -163,6 +172,26 @@ def build_cross_validation_dataset_summary(examples, label_encoder, folds):
             "train": summarize_numeric([len(text) for text in train_texts]),
             "test": summarize_numeric([len(text) for text in eval_texts]),
         },
+    }
+
+
+def build_result_row(
+    display_name: str,
+    method_type: str,
+    metrics: dict[str, float],
+    output_dir: Path,
+    test_size: float,
+    base_display_name: str | None = None,
+) -> dict[str, object]:
+    return {
+        "display_name": display_name,
+        "base_display_name": base_display_name or display_name,
+        "method_type": method_type,
+        "metrics": metrics,
+        "output_dir": output_dir,
+        "train_ratio": round(1 - test_size, 4),
+        "test_ratio": round(test_size, 4),
+        "split_ratio_label": format_split_ratio_label(test_size),
     }
 
 
@@ -200,214 +229,277 @@ def prepare_training_run(config: AppConfig):
     return examples, dataset, label_encoder, dataset_summary
 
 
-def fine_tune_model(model_name: str, examples, label_encoder, config: AppConfig) -> dict[str, object]:
-    print(f"\nStarting {config.cross_validation_folds}-fold cross-validation for: {model_name}")
+def fine_tune_model(model_name: str, examples, label_encoder, config: AppConfig) -> list[dict[str, object]]:
+    print(f"\nStarting transformer evaluation for: {model_name}")
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    folds = build_cross_validation_splits(
-        examples=examples,
-        label_encoder=label_encoder,
-        num_folds=config.cross_validation_folds,
-        seed=config.seed,
-    )
     model_output_dir = config.output_dir / slugify_model_name(model_name)
     model_output_dir.mkdir(parents=True, exist_ok=True)
     config_summary = {
         key: str(value) if isinstance(value, Path) else value
         for key, value in asdict(config).items()
     }
-    combined_history: list[dict[str, object]] = []
-    all_test_texts: list[str] = []
-    all_true_ids: list[int] = []
-    all_pred_ids: list[int] = []
-    all_confidences: list[float] = []
-    all_fold_ids: list[int] = []
-    train_token_lengths: list[int] = []
-    eval_token_lengths: list[int] = []
-    fold_metrics: list[dict[str, object]] = []
-    train_label_groups: list[list[int]] = []
-    eval_label_groups: list[list[int]] = []
+    ratio_results: list[dict[str, object]] = []
 
-    for fold_index, dataset in enumerate(folds, start=1):
+    for ratio_index, test_size in enumerate(config.test_sizes, start=1):
+        split_ratio_label = format_split_ratio_label(test_size)
+        validation_description = (
+            f"{config.cross_validation_folds}-fold stratified cross-validation"
+            if abs(test_size - (1 / config.cross_validation_folds)) < 1e-9
+            else f"{config.cross_validation_folds} repeated stratified train/test splits"
+        )
         print(
-            f"  Fold {fold_index}/{config.cross_validation_folds}: "
-            f"train={len(dataset['train'])}, eval={len(dataset['test'])}"
+            f"  Ratio {ratio_index}/{len(config.test_sizes)}: {split_ratio_label} "
+            f"using {validation_description}"
         )
-        fold_seed = config.seed + fold_index
-        set_seed(fold_seed)
-        tokenized_dataset = tokenize_dataset(dataset, tokenizer, config.max_length)
-        train_token_lengths.extend(len(ids) for ids in tokenized_dataset["train"]["input_ids"])
-        eval_token_lengths.extend(len(ids) for ids in tokenized_dataset["test"]["input_ids"])
-        train_label_groups.append(list(dataset["train"]["labels"]))
-        eval_label_groups.append(list(dataset["test"]["labels"]))
-
-        model = AutoModelForSequenceClassification.from_pretrained(
-            model_name,
-            num_labels=len(label_encoder.label_to_id),
-            id2label=label_encoder.id_to_label,
-            label2id=label_encoder.label_to_id,
+        folds = build_cross_validation_splits(
+            examples=examples,
+            label_encoder=label_encoder,
+            num_folds=config.cross_validation_folds,
+            seed=config.seed,
+            test_size=test_size,
         )
+        ratio_output_dir = model_output_dir / slugify_split_ratio(test_size)
+        ratio_output_dir.mkdir(parents=True, exist_ok=True)
+        combined_history: list[dict[str, object]] = []
+        all_test_texts: list[str] = []
+        all_true_ids: list[int] = []
+        all_pred_ids: list[int] = []
+        all_confidences: list[float] = []
+        all_fold_ids: list[int] = []
+        train_token_lengths: list[int] = []
+        eval_token_lengths: list[int] = []
+        fold_metrics: list[dict[str, object]] = []
+        train_label_groups: list[list[int]] = []
+        eval_label_groups: list[list[int]] = []
 
-        fold_output_dir = model_output_dir / f"fold_{fold_index:02d}"
-        fold_output_dir.mkdir(parents=True, exist_ok=True)
-        training_args = TrainingArguments(
-            output_dir=str(fold_output_dir / "checkpoints"),
-            overwrite_output_dir=True,
-            num_train_epochs=config.epochs,
-            per_device_train_batch_size=config.batch_size,
-            per_device_eval_batch_size=config.batch_size,
-            learning_rate=config.learning_rate,
-            weight_decay=config.weight_decay,
-            evaluation_strategy="epoch",
-            save_strategy="epoch",
-            logging_strategy="epoch",
-            load_best_model_at_end=True,
-            metric_for_best_model="f1_weighted",
-            greater_is_better=True,
-            report_to="none",
-            save_total_limit=2,
-            seed=fold_seed,
-        )
+        for fold_index, dataset in enumerate(folds, start=1):
+            print(
+                f"    Fold {fold_index}/{config.cross_validation_folds}: "
+                f"train={len(dataset['train'])}, eval={len(dataset['test'])}"
+            )
+            fold_seed = config.seed + ratio_index * 1000 + fold_index
+            set_seed(fold_seed)
+            tokenized_dataset = tokenize_dataset(dataset, tokenizer, config.max_length)
+            train_token_lengths.extend(len(ids) for ids in tokenized_dataset["train"]["input_ids"])
+            eval_token_lengths.extend(len(ids) for ids in tokenized_dataset["test"]["input_ids"])
+            train_label_groups.append(list(dataset["train"]["labels"]))
+            eval_label_groups.append(list(dataset["test"]["labels"]))
 
-        trainer = Trainer(
-            model=model,
-            args=training_args,
-            train_dataset=tokenized_dataset["train"],
-            eval_dataset=tokenized_dataset["test"],
-            tokenizer=tokenizer,
-            data_collator=DataCollatorWithPadding(tokenizer=tokenizer),
-            compute_metrics=compute_metrics_factory(label_encoder.id_to_label),
-        )
+            model = AutoModelForSequenceClassification.from_pretrained(
+                model_name,
+                num_labels=len(label_encoder.label_to_id),
+                id2label=label_encoder.id_to_label,
+                label2id=label_encoder.label_to_id,
+            )
 
-        trainer.train()
-        metrics = serialize_numeric_values(trainer.evaluate())
-        predictions = trainer.predict(tokenized_dataset["test"])
-        probabilities = softmax(predictions.predictions)
-        pred_ids = np.argmax(predictions.predictions, axis=-1).tolist()
-        confidences = np.max(probabilities, axis=-1).tolist()
-        true_ids = predictions.label_ids.tolist()
-        test_texts = dataset["test"]["text"]
-        fold_history = []
-        for row in trainer.state.log_history:
-            fold_row = serialize_numeric_values(dict(row))
-            fold_row["fold"] = fold_index
-            fold_history.append(fold_row)
-        combined_history.extend(fold_history)
+            fold_output_dir = ratio_output_dir / f"fold_{fold_index:02d}"
+            fold_output_dir.mkdir(parents=True, exist_ok=True)
+            training_args = TrainingArguments(
+                output_dir=str(fold_output_dir / "checkpoints"),
+                overwrite_output_dir=True,
+                num_train_epochs=config.epochs,
+                per_device_train_batch_size=config.batch_size,
+                per_device_eval_batch_size=config.batch_size,
+                learning_rate=config.learning_rate,
+                weight_decay=config.weight_decay,
+                evaluation_strategy="epoch",
+                save_strategy="epoch" if config.save_model_artifacts else "no",
+                logging_strategy="epoch",
+                load_best_model_at_end=config.save_model_artifacts,
+                metric_for_best_model="f1_weighted",
+                greater_is_better=True,
+                report_to="none",
+                save_total_limit=2,
+                seed=fold_seed,
+            )
 
-        trainer.save_model(str(fold_output_dir / "model"))
-        tokenizer.save_pretrained(str(fold_output_dir / "model"))
+            trainer = Trainer(
+                model=model,
+                args=training_args,
+                train_dataset=tokenized_dataset["train"],
+                eval_dataset=tokenized_dataset["test"],
+                tokenizer=tokenizer,
+                data_collator=DataCollatorWithPadding(tokenizer=tokenizer),
+                compute_metrics=compute_metrics_factory(label_encoder.id_to_label),
+            )
 
-        fold_dataset_summary = build_dataset_summary(
-            all_texts=[example["text"] for example in examples],
-            train_texts=dataset["train"]["text"],
-            test_texts=test_texts,
-            all_label_ids=[label_encoder.label_to_id[example["label"]] for example in examples],
-            train_label_ids=dataset["train"]["labels"],
-            test_label_ids=true_ids,
-            id_to_label=label_encoder.id_to_label,
-        )
-        fold_token_length_summary = {
-            "train": summarize_numeric([len(ids) for ids in tokenized_dataset["train"]["input_ids"]]),
-            "test": summarize_numeric([len(ids) for ids in tokenized_dataset["test"]["input_ids"]]),
+            trainer.train()
+            metrics = serialize_numeric_values(trainer.evaluate())
+            predictions = trainer.predict(tokenized_dataset["test"])
+            probabilities = softmax(predictions.predictions)
+            pred_ids = np.argmax(predictions.predictions, axis=-1).tolist()
+            confidences = np.max(probabilities, axis=-1).tolist()
+            true_ids = predictions.label_ids.tolist()
+            test_texts = dataset["test"]["text"]
+            fold_history = []
+            for row in trainer.state.log_history:
+                fold_row = serialize_numeric_values(dict(row))
+                fold_row["fold"] = fold_index
+                fold_row["split_ratio"] = split_ratio_label
+                fold_history.append(fold_row)
+            combined_history.extend(fold_history)
+
+            if config.save_model_artifacts:
+                trainer.save_model(str(fold_output_dir / "model"))
+                tokenizer.save_pretrained(str(fold_output_dir / "model"))
+
+            best_checkpoint = trainer.state.best_model_checkpoint if config.save_model_artifacts else None
+            best_metric = (
+                trainer.state.best_metric
+                if config.save_model_artifacts
+                else best_eval_metric_from_history(fold_history, "eval_f1_weighted")
+            )
+
+            fold_dataset_summary = build_dataset_summary(
+                all_texts=[example["text"] for example in examples],
+                train_texts=dataset["train"]["text"],
+                test_texts=test_texts,
+                all_label_ids=[label_encoder.label_to_id[example["label"]] for example in examples],
+                train_label_ids=dataset["train"]["labels"],
+                test_label_ids=true_ids,
+                id_to_label=label_encoder.id_to_label,
+            )
+            fold_token_length_summary = {
+                "train": summarize_numeric([len(ids) for ids in tokenized_dataset["train"]["input_ids"]]),
+                "test": summarize_numeric([len(ids) for ids in tokenized_dataset["test"]["input_ids"]]),
+            }
+            save_report(
+                output_dir=fold_output_dir,
+                model_name=(
+                    f"{model_name} ({split_ratio_label}, "
+                    f"fold {fold_index}/{config.cross_validation_folds})"
+                ),
+                test_texts=test_texts,
+                true_ids=true_ids,
+                pred_ids=pred_ids,
+                confidences=confidences,
+                id_to_label=label_encoder.id_to_label,
+                metrics=metrics,
+                dataset_summary=fold_dataset_summary,
+                config_summary=config_summary,
+                token_length_summary=fold_token_length_summary,
+                training_history=fold_history,
+                best_checkpoint=best_checkpoint,
+                best_metric=best_metric,
+            )
+
+            fold_metric_row = {
+                "fold": fold_index,
+                "split_ratio": split_ratio_label,
+                "seed": fold_seed,
+                "train_size": len(dataset["train"]),
+                "eval_size": len(dataset["test"]),
+                "best_checkpoint": best_checkpoint,
+                "best_metric": best_metric,
+            }
+            fold_metric_row.update(metrics)
+            fold_metrics.append(serialize_numeric_values(fold_metric_row))
+
+            all_test_texts.extend(test_texts)
+            all_true_ids.extend(true_ids)
+            all_pred_ids.extend(pred_ids)
+            all_confidences.extend(confidences)
+            all_fold_ids.extend([fold_index] * len(test_texts))
+
+        aggregate_metrics = {
+            f"eval_{key}": value
+            for key, value in compute_prediction_metrics(
+                all_true_ids,
+                all_pred_ids,
+                label_encoder.id_to_label,
+            ).items()
         }
+        metric_means, metric_stds = summarize_fold_metrics(fold_metrics)
+        cross_validation_summary = {
+            "num_folds": config.cross_validation_folds,
+            "validation_description": validation_description,
+            "split_ratio_label": split_ratio_label,
+            "average_train_size": round(mean(len(fold["train"]) for fold in folds), 4),
+            "average_eval_size": round(mean(len(fold["test"]) for fold in folds), 4),
+            "average_train_label_distribution": average_label_distribution(
+                train_label_groups,
+                label_encoder.id_to_label,
+            ),
+            "average_eval_label_distribution": average_label_distribution(
+                eval_label_groups,
+                label_encoder.id_to_label,
+            ),
+            "metric_means": metric_means,
+            "metric_stds": metric_stds,
+            "folds": fold_metrics,
+        }
+        token_length_summary = {
+            "train": summarize_numeric(train_token_lengths),
+            "test": summarize_numeric(eval_token_lengths),
+        }
+        aggregate_dataset_summary = build_cross_validation_dataset_summary(examples, label_encoder, folds)
+        best_fold = max(
+            fold_metrics,
+            key=lambda row: float(row.get("best_metric") if row.get("best_metric") is not None else -1.0),
+            default=None,
+        )
         save_report(
-            output_dir=fold_output_dir,
-            model_name=f"{model_name} (fold {fold_index}/{config.cross_validation_folds})",
-            test_texts=test_texts,
-            true_ids=true_ids,
-            pred_ids=pred_ids,
-            confidences=confidences,
+            output_dir=ratio_output_dir,
+            model_name=f"{model_name} ({split_ratio_label})",
+            test_texts=all_test_texts,
+            true_ids=all_true_ids,
+            pred_ids=all_pred_ids,
+            confidences=all_confidences,
             id_to_label=label_encoder.id_to_label,
-            metrics=metrics,
-            dataset_summary=fold_dataset_summary,
+            metrics=aggregate_metrics,
+            dataset_summary=aggregate_dataset_summary,
             config_summary=config_summary,
-            token_length_summary=fold_token_length_summary,
-            training_history=fold_history,
-            best_checkpoint=trainer.state.best_model_checkpoint,
-            best_metric=trainer.state.best_metric,
+            token_length_summary=token_length_summary,
+            training_history=combined_history,
+            best_checkpoint=best_fold.get("best_checkpoint") if best_fold else None,
+            best_metric=best_fold.get("best_metric") if best_fold else None,
+            fold_ids=all_fold_ids,
+            cross_validation_summary=cross_validation_summary,
+        )
+        ratio_results.append(
+            build_result_row(
+                display_name=f"{model_name} ({split_ratio_label})",
+                base_display_name=model_name,
+                method_type="transformer",
+                metrics=aggregate_metrics,
+                output_dir=ratio_output_dir,
+                test_size=test_size,
+            )
         )
 
-        fold_metric_row = {
-            "fold": fold_index,
-            "seed": fold_seed,
-            "train_size": len(dataset["train"]),
-            "eval_size": len(dataset["test"]),
-            "best_checkpoint": trainer.state.best_model_checkpoint,
-            "best_metric": trainer.state.best_metric,
-        }
-        fold_metric_row.update(metrics)
-        fold_metrics.append(serialize_numeric_values(fold_metric_row))
-
-        all_test_texts.extend(test_texts)
-        all_true_ids.extend(true_ids)
-        all_pred_ids.extend(pred_ids)
-        all_confidences.extend(confidences)
-        all_fold_ids.extend([fold_index] * len(test_texts))
-
-    aggregate_metrics = {
-        f"eval_{key}": value
-        for key, value in compute_prediction_metrics(all_true_ids, all_pred_ids, label_encoder.id_to_label).items()
-    }
-    metric_means, metric_stds = summarize_fold_metrics(fold_metrics)
-    cross_validation_summary = {
-        "num_folds": config.cross_validation_folds,
-        "average_train_size": round(mean(len(fold["train"]) for fold in folds), 4),
-        "average_eval_size": round(mean(len(fold["test"]) for fold in folds), 4),
-        "average_train_label_distribution": average_label_distribution(train_label_groups, label_encoder.id_to_label),
-        "average_eval_label_distribution": average_label_distribution(eval_label_groups, label_encoder.id_to_label),
-        "metric_means": metric_means,
-        "metric_stds": metric_stds,
-        "folds": fold_metrics,
-    }
-    token_length_summary = {
-        "train": summarize_numeric(train_token_lengths),
-        "test": summarize_numeric(eval_token_lengths),
-    }
-    aggregate_dataset_summary = build_cross_validation_dataset_summary(examples, label_encoder, folds)
-    best_fold = max(
-        fold_metrics,
-        key=lambda row: float(row.get("best_metric") if row.get("best_metric") is not None else -1.0),
-        default=None,
-    )
-    save_report(
-        output_dir=model_output_dir,
-        model_name=model_name,
-        test_texts=all_test_texts,
-        true_ids=all_true_ids,
-        pred_ids=all_pred_ids,
-        confidences=all_confidences,
-        id_to_label=label_encoder.id_to_label,
-        metrics=aggregate_metrics,
-        dataset_summary=aggregate_dataset_summary,
-        config_summary=config_summary,
-        token_length_summary=token_length_summary,
-        training_history=combined_history,
-        best_checkpoint=best_fold.get("best_checkpoint") if best_fold else None,
-        best_metric=best_fold.get("best_metric") if best_fold else None,
-        fold_ids=all_fold_ids,
-        cross_validation_summary=cross_validation_summary,
-    )
-    return {
-        "display_name": model_name,
-        "method_type": "transformer",
-        "metrics": aggregate_metrics,
-        "output_dir": model_output_dir,
-    }
+    return ratio_results
 
 
 def run_training(config: AppConfig) -> None:
     examples, dataset, label_encoder, dataset_summary = prepare_training_run(config)
-    experiment_results = [run_corpus_baseline(dataset, label_encoder, dataset_summary, config)]
+    baseline_result = run_corpus_baseline(dataset, label_encoder, dataset_summary, config)
+    experiment_results = [
+        build_result_row(
+            display_name=baseline_result["display_name"],
+            method_type=baseline_result["method_type"],
+            metrics=baseline_result["metrics"],
+            output_dir=baseline_result["output_dir"],
+            test_size=config.test_size,
+        )
+    ]
     for inference_mode in config.openai_inference_modes:
+        prompting_result = run_openai_prompting(
+            dataset=dataset,
+            label_encoder=label_encoder,
+            dataset_summary=dataset_summary,
+            config=config,
+            inference_mode=inference_mode,
+        )
         experiment_results.append(
-            run_openai_prompting(
-                dataset=dataset,
-                label_encoder=label_encoder,
-                dataset_summary=dataset_summary,
-                config=config,
-                inference_mode=inference_mode,
+            build_result_row(
+                display_name=prompting_result["display_name"],
+                method_type=prompting_result["method_type"],
+                metrics=prompting_result["metrics"],
+                output_dir=prompting_result["output_dir"],
+                test_size=config.test_size,
             )
         )
     for model_name in config.models:
-        experiment_results.append(fine_tune_model(model_name, examples, label_encoder, config))
+        experiment_results.extend(fine_tune_model(model_name, examples, label_encoder, config))
     save_model_comparison(config.output_dir, experiment_results)
     generate_visualizations(config.output_dir, experiment_results)

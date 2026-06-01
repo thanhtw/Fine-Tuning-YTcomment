@@ -7,7 +7,7 @@ from typing import Dict
 
 from datasets import Dataset, DatasetDict
 from openpyxl import load_workbook
-from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.model_selection import StratifiedKFold, StratifiedShuffleSplit, train_test_split
 
 
 @dataclass
@@ -115,13 +115,25 @@ def build_cross_validation_splits(
     label_encoder: LabelEncoder,
     num_folds: int,
     seed: int,
+    test_size: float | None = None,
 ) -> list[DatasetDict]:
     texts = [example["text"] for example in examples]
     encoded_labels = [label_encoder.label_to_id[example["label"]] for example in examples]
 
-    splitter = StratifiedKFold(n_splits=num_folds, shuffle=True, random_state=seed)
+    expected_kfold_test_size = 1 / num_folds
+    if test_size is None or abs(test_size - expected_kfold_test_size) < 1e-9:
+        splitter = StratifiedKFold(n_splits=num_folds, shuffle=True, random_state=seed)
+        split_iterator = splitter.split(texts, encoded_labels)
+    else:
+        splitter = StratifiedShuffleSplit(
+            n_splits=num_folds,
+            test_size=test_size,
+            random_state=seed,
+        )
+        split_iterator = splitter.split(texts, encoded_labels)
+
     folds: list[DatasetDict] = []
-    for train_indices, eval_indices in splitter.split(texts, encoded_labels):
+    for train_indices, eval_indices in split_iterator:
         train_texts = [texts[index] for index in train_indices]
         train_labels = [encoded_labels[index] for index in train_indices]
         eval_texts = [texts[index] for index in eval_indices]
