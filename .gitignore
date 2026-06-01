@@ -17,3 +17,5 @@ outputs/**/model/
 Data/raw_all_channels.csv
 outputs/roberta_raw_all_channels_predictions.csv
 outputs/bert_raw_all_channels_predictions.csv
+outputs/hfl__chinese-roberta-wwm-ext_channel_sentiment_comparison.csv
+outputs/hfl__chinese-roberta-wwm-ext_raw_all_channels_predictions.csv
