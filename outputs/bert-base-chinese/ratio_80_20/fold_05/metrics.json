@@ -4,7 +4,7 @@
   "test_size": 831,
   "split_ratio_label": "80/20",
   "metrics": {
-    "eval_loss": 1.5267888307571411,
+    "eval_loss": 1.526789903640747,
     "eval_accuracy": 0.7930204572803851,
     "eval_precision_weighted": 0.7930951515306688,
     "eval_recall_weighted": 0.7930204572803851,
@@ -13,9 +13,9 @@
     "eval_recall_macro": 0.79307731732527,
     "eval_f1_macro": 0.7915378754951746,
     "eval_support_total": 831.0,
-    "eval_runtime": 0.863,
-    "eval_samples_per_second": 962.903,
-    "eval_steps_per_second": 120.508,
+    "eval_runtime": 0.8582,
+    "eval_samples_per_second": 968.329,
+    "eval_steps_per_second": 121.187,
     "epoch": 10.0
   },
   "labels": {
@@ -93,11 +93,14 @@
     "seed": 42,
     "corpus_positive_threshold": 0.05,
     "corpus_negative_threshold": -0.05,
-    "openai_inference_modes": [],
+    "openai_inference_modes": [
+      "few-shot",
+      "one-shot"
+    ],
     "openai_model_name": "gpt-5.4-nano-2026-03-17",
     "openai_temperature": 0.3,
     "openai_max_tokens": 100,
-    "save_model_artifacts": true
+    "save_model_artifacts": false
   },
   "token_length_summary": {
     "train": {
@@ -115,7 +118,7 @@
       "median": 18
     }
   },
-  "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_05/checkpoints/checkpoint-4160",
+  "best_checkpoint": null,
   "best_metric": 0.7930259488268186,
   "classification_report": {
     "negative": {

@@ -26,6 +26,41 @@ The pipeline includes:
 - detailed evaluation reports
 - side-by-side comparison across methods
 
+## Run the complete pipeline
+
+Run all five methods (lexicon baseline, BERT, RoBERTa, GPT few-shot, and GPT one-shot),
+then generate comparison reports and all supported figures:
+
+```bash
+conda activate ytcomment-hf
+PYTHONNOUSERSITE=1 python -u scripts/run_pipeline.py
+```
+
+The command loads `.env` automatically and checks that the API key, model name,
+and input files are configured before starting. GPT requests use your API account.
+It uses the split ratios, fold count, epochs, and other training settings in `.env`.
+Existing reports in the configured output directory are overwritten.
+
+Training options can also be passed directly, for example:
+
+```bash
+PYTHONNOUSERSITE=1 python -u scripts/run_pipeline.py --test-sizes 0.2 --epochs 3
+```
+
+Outputs include `model_comparison.csv`, `model_comparison.md`, detailed and
+per-class comparison CSVs, and PNG/PDF comparison charts in `outputs/figures/`.
+Each method has predictions, metrics, error analysis, and a normalized confusion
+matrix in its own report directory. Transformer reports also include training curves.
+The comparison Markdown embeds every method's normalized confusion matrix.
+Output paths follow `OUTPUT_DIR` or `--output-dir` when overridden.
+
+To regenerate reports and figures from saved results in `outputs/` without training
+or API calls:
+
+```bash
+PYTHONNOUSERSITE=1 python scripts/generate_figures.py
+```
+
 ## Project Structure
 
 ```text

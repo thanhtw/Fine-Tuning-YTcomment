@@ -4,18 +4,18 @@
   "test_size": 831,
   "split_ratio_label": "80/20",
   "metrics": {
-    "eval_loss": 1.0552732944488525,
-    "eval_accuracy": 0.7978339350180506,
-    "eval_precision_weighted": 0.7962465854495114,
-    "eval_recall_weighted": 0.7978339350180506,
-    "eval_f1_weighted": 0.7968503090543579,
-    "eval_precision_macro": 0.7920326384142173,
-    "eval_recall_macro": 0.7946132450058986,
-    "eval_f1_macro": 0.7931115403168291,
+    "eval_loss": 1.5678446292877197,
+    "eval_accuracy": 0.7906137184115524,
+    "eval_precision_weighted": 0.7874481678311109,
+    "eval_recall_weighted": 0.7906137184115524,
+    "eval_f1_weighted": 0.7879568037460954,
+    "eval_precision_macro": 0.7882116662474927,
+    "eval_recall_macro": 0.7834650168909953,
+    "eval_f1_macro": 0.7848660282187314,
     "eval_support_total": 831.0,
-    "eval_runtime": 0.8546,
-    "eval_samples_per_second": 972.361,
-    "eval_steps_per_second": 121.691,
+    "eval_runtime": 0.8295,
+    "eval_samples_per_second": 1001.75,
+    "eval_steps_per_second": 125.369,
     "epoch": 10.0
   },
   "labels": {
@@ -93,11 +93,14 @@
     "seed": 42,
     "corpus_positive_threshold": 0.05,
     "corpus_negative_threshold": -0.05,
-    "openai_inference_modes": [],
+    "openai_inference_modes": [
+      "few-shot",
+      "one-shot"
+    ],
     "openai_model_name": "gpt-5.4-nano-2026-03-17",
     "openai_temperature": 0.3,
     "openai_max_tokens": 100,
-    "save_model_artifacts": true
+    "save_model_artifacts": false
   },
   "token_length_summary": {
     "train": {
@@ -115,38 +118,38 @@
       "median": 17
     }
   },
-  "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_08/checkpoints/checkpoint-1664",
+  "best_checkpoint": null,
   "best_metric": 0.7968503090543579,
   "classification_report": {
     "negative": {
-      "precision": 0.8157894736842105,
-      "recall": 0.842391304347826,
-      "f1-score": 0.8288770053475936,
+      "precision": 0.8315217391304348,
+      "recall": 0.8315217391304348,
+      "f1-score": 0.8315217391304348,
       "support": 184.0
     },
     "neutral": {
-      "precision": 0.71875,
-      "recall": 0.6865671641791045,
-      "f1-score": 0.7022900763358778,
+      "precision": 0.7178423236514523,
+      "recall": 0.6455223880597015,
+      "f1-score": 0.6797642436149313,
       "support": 268.0
     },
     "positive": {
-      "precision": 0.8415584415584415,
-      "recall": 0.8548812664907651,
-      "f1-score": 0.8481675392670157,
+      "precision": 0.8152709359605911,
+      "recall": 0.8733509234828496,
+      "f1-score": 0.8433121019108281,
       "support": 379.0
     },
-    "accuracy": 0.7978339350180506,
+    "accuracy": 0.7906137184115524,
     "macro avg": {
-      "precision": 0.7920326384142173,
-      "recall": 0.7946132450058986,
-      "f1-score": 0.7931115403168291,
+      "precision": 0.7882116662474927,
+      "recall": 0.7834650168909953,
+      "f1-score": 0.7848660282187314,
       "support": 831.0
     },
     "weighted avg": {
-      "precision": 0.7962465854495114,
-      "recall": 0.7978339350180506,
-      "f1-score": 0.7968503090543579,
+      "precision": 0.7874481678311109,
+      "recall": 0.7906137184115524,
+      "f1-score": 0.7879568037460954,
       "support": 831.0
     }
   }

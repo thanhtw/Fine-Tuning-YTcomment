@@ -501,5 +501,7 @@ def run_training(config: AppConfig) -> None:
         )
     for model_name in config.models:
         experiment_results.extend(fine_tune_model(model_name, examples, label_encoder, config))
+    print("Generating comparison reports for all completed methods...", flush=True)
     save_model_comparison(config.output_dir, experiment_results)
+    print("Generating comparison charts, confusion matrices, and training figures...", flush=True)
     generate_visualizations(config.output_dir, experiment_results)

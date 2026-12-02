@@ -11,7 +11,7 @@
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_09/checkpoints/checkpoint-416`
+- Best checkpoint: `N/A`
 - Best selection metric: `0.7834`
 
 ## 2. Dataset Summary
@@ -28,46 +28,46 @@
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.787 |
-| Macro Precision | 0.7759 |
-| Macro Recall | 0.7939 |
-| Macro F1 | 0.7803 |
-| Weighted Precision | 0.7868 |
-| Weighted Recall | 0.787 |
-| Weighted F1 | 0.7834 |
+| Accuracy | 0.781 |
+| Macro Precision | 0.7771 |
+| Macro Recall | 0.7827 |
+| Macro F1 | 0.7764 |
+| Weighted Precision | 0.7777 |
+| Weighted Recall | 0.781 |
+| Weighted F1 | 0.7761 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.7478 | 0.9185 | 0.8244 | 184 |
-| neutral | 0.7434 | 0.6269 | 0.6802 | 268 |
-| positive | 0.8364 | 0.8364 | 0.8364 | 379 |
+| negative | 0.7961 | 0.8913 | 0.841 | 184 |
+| neutral | 0.7397 | 0.6045 | 0.6653 | 268 |
+| positive | 0.7956 | 0.8522 | 0.8229 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 169 | 10 | 5 |
-| neutral | 43 | 168 | 57 |
-| positive | 14 | 48 | 317 |
+| negative | 164 | 13 | 7 |
+| neutral | 30 | 162 | 76 |
+| positive | 12 | 44 | 323 |
 
 ## 6. Error Analysis Preview
 
-1. True: `neutral`, Pred: `positive`, Confidence: 0.98967
-   Text: @許陪 耶你喜歡太好了
-
-2. True: `neutral`, Pred: `positive`, Confidence: 0.98964
-   Text: 店家长得真好。祝愿素食情侣早生天才后代。
-
-3. True: `neutral`, Pred: `positive`, Confidence: 0.988233
+1. True: `neutral`, Pred: `positive`, Confidence: 0.99992
    Text: 好期待有一天可以出現哆啦A夢版。 那就真的是美夢成真了
 
-4. True: `neutral`, Pred: `positive`, Confidence: 0.987585
-   Text: 辛苦了!上帝同在
+2. True: `neutral`, Pred: `positive`, Confidence: 0.999917
+   Text: Haha nice to meet you South Korean boy!
 
-5. True: `neutral`, Pred: `positive`, Confidence: 0.986253
-   Text: +1 期待 我小時候就一直希望有天哆啦A夢能被製造出來!
+3. True: `neutral`, Pred: `positive`, Confidence: 0.999917
+   Text: 好久不見!很懷念直播的時候!謝謝你還記得!超開心的跟大家一起打鬧
+
+4. True: `neutral`, Pred: `positive`, Confidence: 0.999916
+   Text: 哇,感謝分享,竺玉Yang吃的那碗是白醬嗎?料好滿滿滿喔!住台中真幸福,Hao的笑聲好可愛
+
+5. True: `neutral`, Pred: `positive`, Confidence: 0.999915
+   Text: 我看到你說的Barbie了!!!真的好漂亮喔喔喔喔!!!然後看到影片我又想到那塊甘草糖的味道了
 
 ## 7. Saved Artifacts
 

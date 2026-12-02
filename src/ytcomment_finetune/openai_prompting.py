@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -189,8 +190,16 @@ def _predict_labels(
 ) -> list[str]:
     predictions: list[str] = []
     system_prompt = build_system_prompt()
+    total = len(texts)
+    started_at = time.monotonic()
+    failures = 0
 
     for index, text in enumerate(texts, start=1):
+        print(
+            f"OpenAI {inference_mode}: requesting comment {index}/{total} "
+            "(waiting for API response)...",
+            flush=True,
+        )
         try:
             message = _create_chat_completion(
                 client=client,
@@ -205,11 +214,18 @@ def _predict_labels(
             response_text = _extract_message_text(message)
             predictions.append(extract_sentiment_from_response(response_text))
         except Exception as error:
-            print(f"OpenAI {inference_mode} inference failed on sample {index}: {error}")
+            failures += 1
+            print(f"OpenAI {inference_mode} inference failed on sample {index}: {error}", flush=True)
             predictions.append("neutral")
 
-        if index % 100 == 0:
-            print(f"Processed {index} test comments with OpenAI {inference_mode}.")
+        elapsed = time.monotonic() - started_at
+        remaining = elapsed / index * (total - index)
+        print(
+            f"OpenAI {inference_mode}: completed {index}/{total} "
+            f"({index / total:.1%}) | elapsed {elapsed:.0f}s | "
+            f"ETA {remaining:.0f}s | failed {failures}",
+            flush=True,
+        )
 
     return predictions
 
@@ -240,7 +256,7 @@ def run_openai_prompting(
     test_texts = dataset["test"]["text"]
     true_ids = dataset["test"]["labels"]
 
-    print(f"\nStarting OpenAI prompt-based evaluation: {inference_mode} using {model_name}")
+    print(f"\nStarting OpenAI prompt-based evaluation: {inference_mode} using {model_name}", flush=True)
     predicted_labels = _predict_labels(
         client=client,
         model_name=model_name,

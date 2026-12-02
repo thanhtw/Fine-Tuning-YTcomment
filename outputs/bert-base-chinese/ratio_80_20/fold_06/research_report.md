@@ -11,7 +11,7 @@
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_06/checkpoints/checkpoint-2496`
+- Best checkpoint: `N/A`
 - Best selection metric: `0.8019`
 
 ## 2. Dataset Summary
@@ -28,46 +28,46 @@
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.8002 |
-| Macro Precision | 0.8036 |
-| Macro Recall | 0.8014 |
-| Macro F1 | 0.8018 |
-| Weighted Precision | 0.8049 |
-| Weighted Recall | 0.8002 |
-| Weighted F1 | 0.8019 |
+| Accuracy | 0.8014 |
+| Macro Precision | 0.8021 |
+| Macro Recall | 0.7982 |
+| Macro F1 | 0.7991 |
+| Weighted Precision | 0.7991 |
+| Weighted Recall | 0.8014 |
+| Weighted F1 | 0.7991 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8596 | 0.8315 | 0.8453 | 184 |
-| neutral | 0.6952 | 0.7575 | 0.725 | 268 |
-| positive | 0.856 | 0.8153 | 0.8351 | 379 |
+| negative | 0.8449 | 0.8587 | 0.8518 | 184 |
+| neutral | 0.749 | 0.6679 | 0.7061 | 268 |
+| positive | 0.8123 | 0.8681 | 0.8393 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 153 | 24 | 7 |
-| neutral | 20 | 203 | 45 |
-| positive | 5 | 65 | 309 |
+| negative | 158 | 16 | 10 |
+| neutral | 23 | 179 | 66 |
+| positive | 6 | 44 | 329 |
 
 ## 6. Error Analysis Preview
 
-1. True: `positive`, Pred: `neutral`, Confidence: 0.999848
-   Text: 別忘了吃 小男孩kaviar配白煮蛋 超市小姐說他從小到大阿嬤都教他都這樣吃 BTW,超市小姐也是很可愛 我是女生但他說什麼我都買了
-
-2. True: `neutral`, Pred: `positive`, Confidence: 0.999847
+1. True: `neutral`, Pred: `positive`, Confidence: 0.999926
    Text: Haha nice to meet you South Korean boy!
 
-3. True: `neutral`, Pred: `positive`, Confidence: 0.999845
-   Text: 雖然雪寶很可愛 but I still wanna remind you that Eric is the true love(講的像有其他人也支持一樣
+2. True: `neutral`, Pred: `positive`, Confidence: 0.999924
+   Text: 店家长得真好。祝愿素食情侣早生天才后代。
 
-4. True: `negative`, Pred: `neutral`, Confidence: 0.99984
-   Text: 我沒遇到但也不代表沒有~ 捷克沒有
+3. True: `neutral`, Pred: `positive`, Confidence: 0.999921
+   Text: 真的好辛苦 孕媽咪真的要好有耐心 而且要足夠的愛小孩
 
-5. True: `neutral`, Pred: `positive`, Confidence: 0.999837
+4. True: `neutral`, Pred: `positive`, Confidence: 0.99992
    Text: 把愛傳閱下去吧
+
+5. True: `neutral`, Pred: `positive`, Confidence: 0.999919
+   Text: 雖然雪寶很可愛 but I still wanna remind you that Eric is the true love(講的像有其他人也支持一樣
 
 ## 7. Saved Artifacts
 

@@ -11,7 +11,7 @@
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_07/checkpoints/checkpoint-3744`
+- Best checkpoint: `N/A`
 - Best selection metric: `0.8006`
 
 ## 2. Dataset Summary
@@ -28,46 +28,46 @@
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.8002 |
-| Macro Precision | 0.7991 |
-| Macro Recall | 0.8007 |
-| Macro F1 | 0.7999 |
-| Weighted Precision | 0.8012 |
-| Weighted Recall | 0.8002 |
-| Weighted F1 | 0.8006 |
+| Accuracy | 0.7954 |
+| Macro Precision | 0.7962 |
+| Macro Recall | 0.7939 |
+| Macro F1 | 0.7948 |
+| Weighted Precision | 0.7974 |
+| Weighted Recall | 0.7954 |
+| Weighted F1 | 0.7962 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8378 | 0.8424 | 0.8401 | 184 |
-| neutral | 0.7153 | 0.7313 | 0.7232 | 268 |
-| positive | 0.8441 | 0.8285 | 0.8362 | 379 |
+| negative | 0.8436 | 0.8207 | 0.832 | 184 |
+| neutral | 0.7036 | 0.7351 | 0.719 | 268 |
+| positive | 0.8414 | 0.8259 | 0.8336 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 155 | 20 | 9 |
-| neutral | 23 | 196 | 49 |
-| positive | 7 | 58 | 314 |
+| negative | 151 | 24 | 9 |
+| neutral | 21 | 197 | 50 |
+| positive | 7 | 59 | 313 |
 
 ## 6. Error Analysis Preview
 
-1. True: `neutral`, Pred: `negative`, Confidence: 0.999928
+1. True: `neutral`, Pred: `negative`, Confidence: 0.999932
    Text: 這次標題 沒騙人
 
-2. True: `positive`, Pred: `neutral`, Confidence: 0.999928
+2. True: `positive`, Pred: `neutral`, Confidence: 0.999932
    Text: @XuanLin等你再去澳門找答案,然後我想說當年立方的歌唱比賽,我也有看
 
-3. True: `neutral`, Pred: `negative`, Confidence: 0.999925
+3. True: `neutral`, Pred: `negative`, Confidence: 0.999931
    Text: 廁所裡的擺假人真的可怕~
 
-4. True: `neutral`, Pred: `negative`, Confidence: 0.999923
+4. True: `neutral`, Pred: `negative`, Confidence: 0.99993
    Text: 上次去吃小滿西點覺得很普通...
 
-5. True: `neutral`, Pred: `negative`, Confidence: 0.999923
-   Text: 要翹課 我頂多看課堂 像這種不看課堂翹的 要嘛學霸 要嘛學渣
+5. True: `positive`, Pred: `negative`, Confidence: 0.999925
+   Text: 我個人覺得很棒很用心他們花很多的金錢跟心力從台灣跑到那麼遠的地方去拍攝還說無聊!
 
 ## 7. Saved Artifacts
 

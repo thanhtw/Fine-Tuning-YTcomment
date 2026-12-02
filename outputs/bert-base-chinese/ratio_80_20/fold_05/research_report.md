@@ -11,7 +11,7 @@
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_05/checkpoints/checkpoint-4160`
+- Best checkpoint: `N/A`
 - Best selection metric: `0.793`
 
 ## 2. Dataset Summary

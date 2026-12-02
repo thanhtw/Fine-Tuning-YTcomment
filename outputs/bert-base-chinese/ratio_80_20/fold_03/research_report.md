@@ -11,7 +11,7 @@
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_03/checkpoints/checkpoint-1664`
+- Best checkpoint: `N/A`
 - Best selection metric: `0.801`
 
 ## 2. Dataset Summary
@@ -28,46 +28,46 @@
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.8002 |
-| Macro Precision | 0.7981 |
-| Macro Recall | 0.7981 |
-| Macro F1 | 0.798 |
-| Weighted Precision | 0.802 |
-| Weighted Recall | 0.8002 |
-| Weighted F1 | 0.801 |
+| Accuracy | 0.799 |
+| Macro Precision | 0.7965 |
+| Macro Recall | 0.7926 |
+| Macro F1 | 0.7931 |
+| Weighted Precision | 0.7963 |
+| Weighted Recall | 0.799 |
+| Weighted F1 | 0.7962 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8297 | 0.8207 | 0.8251 | 184 |
-| neutral | 0.7133 | 0.7425 | 0.7276 | 268 |
-| positive | 0.8514 | 0.8311 | 0.8411 | 379 |
+| negative | 0.8245 | 0.8424 | 0.8333 | 184 |
+| neutral | 0.7489 | 0.6567 | 0.6998 | 268 |
+| positive | 0.8162 | 0.8786 | 0.8463 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 151 | 25 | 8 |
-| neutral | 22 | 199 | 47 |
-| positive | 9 | 55 | 315 |
+| negative | 155 | 20 | 9 |
+| neutral | 26 | 176 | 66 |
+| positive | 7 | 39 | 333 |
 
 ## 6. Error Analysis Preview
 
-1. True: `negative`, Pred: `positive`, Confidence: 0.999256
-   Text: J 很棒啊 這個頻道 主旨 「跳脫舒適圈」 接受以往不一樣的體驗不就是頻道的意義嗎? 觀眾為什麼不能接受新的事物? 為什麼不能接受j的出現 I E成了你們的舒適圈? 看這麼多年 真的有成長嗎
-
-2. True: `neutral`, Pred: `positive`, Confidence: 0.999142
+1. True: `neutral`, Pred: `positive`, Confidence: 0.999911
    Text: 店家长得真好。祝愿素食情侣早生天才后代。
 
-3. True: `neutral`, Pred: `positive`, Confidence: 0.999001
+2. True: `negative`, Pred: `neutral`, Confidence: 0.999906
+   Text: 我在台灣開公車一天15小時,月休四天
+
+3. True: `neutral`, Pred: `positive`, Confidence: 0.999906
+   Text: 真的好辛苦 孕媽咪真的要好有耐心 而且要足夠的愛小孩
+
+4. True: `neutral`, Pred: `positive`, Confidence: 0.999904
    Text: 太好笑了吧 四部曲
 
-4. True: `neutral`, Pred: `positive`, Confidence: 0.998993
-   Text: 葡吉羅宋真的超好吃,外面脆脆的,都平日去排隊等出爐,奶露也很讚。乳酪也很讚
-
-5. True: `neutral`, Pred: `negative`, Confidence: 0.998915
-   Text: 我戒邪淫至今天 2091 天 ! 好吃的!吃久就比較不好吃!而不好吃的,吃久就比較沒有那麼不好吃了!現在的肉已經不是以前肉了!而現在的人心,也不是以前那樣的人心了!這就是為何愈來愈多現世報的原因了!因為 愈不持五戒,再加上日常生活中不良的習慣!各種文明病就接踵而至了!吃素吧!為天下蒼生留命,也是為了我們現在和未來的 身心靈體 請命!阿彌陀佛!我佛慈悲!
+5. True: `neutral`, Pred: `positive`, Confidence: 0.999903
+   Text: 刚从邦劳潜水回来几天而以,你又让我十分的想念大海了
 
 ## 7. Saved Artifacts
 

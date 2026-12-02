@@ -16,6 +16,8 @@ def main() -> None:
     results = []
     candidate_methods = [
         ("corpus-lexicon-baseline", "Corpus Lexicon Baseline", "corpus"),
+        ("openai-few-shot", "OpenAI (few-shot)", "prompting"),
+        ("openai-one-shot", "OpenAI (one-shot)", "prompting"),
     ]
     transformer_dirs = [
         ("bert-base-chinese", "bert-base-chinese"),

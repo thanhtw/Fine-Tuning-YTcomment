@@ -11,6 +11,7 @@ os.environ.setdefault("MPLCONFIGDIR", str(PROJECT_ROOT / ".matplotlib"))
 import matplotlib
 
 matplotlib.use("Agg")
+from matplotlib.colors import LinearSegmentedColormap
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -24,13 +25,24 @@ MODEL_LABELS = {
     "hfl/chinese-roberta-wwm-ext": "RoBERTa",
     "hfl__chinese-roberta-wwm-ext": "RoBERTa",
 }
-METHOD_COLORS = {
-    "Baseline": "#777777",
-    "BERT": "#0072B2",
-    "RoBERTa": "#009E73",
-    "OpenAI (few-shot)": "#CC79A7",
-    "OpenAI (one-shot)": "#E69F00",
+# Shared, muted palette keeps method identities consistent across all figures.
+PALETTE = {
+    "navy": "#355C7D",
+    "teal": "#3C817B",
+    "slate": "#7B8794",
+    "purple": "#806A8A",
+    "bronze": "#B08A57",
 }
+METHOD_COLORS = {
+    "Baseline": PALETTE["slate"],
+    "BERT": PALETTE["navy"],
+    "RoBERTa": PALETTE["teal"],
+    "OpenAI (few-shot)": PALETTE["purple"],
+    "OpenAI (one-shot)": PALETTE["bronze"],
+}
+SCORE_CMAP = LinearSegmentedColormap.from_list(
+    "professional_navy", ["#F4F7FA", "#A8BDCE", "#355C7D", "#203B53"]
+)
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["DejaVu Serif"],
     "font.size": 10, "axes.titlesize": 12, "axes.labelsize": 11,
@@ -85,9 +97,9 @@ def plot_dataset_distribution(output_dir: Path) -> None:
     width = 0.25
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.bar(x - width, [label_distribution["all"][label] for label in labels], width, label="All", color="#4C72B0")
-    ax.bar(x, [label_distribution["train"][label] for label in labels], width, label="Train", color="#55A868")
-    ax.bar(x + width, [label_distribution["test"][label] for label in labels], width, label="Test", color="#C44E52")
+    ax.bar(x - width, [label_distribution["all"][label] for label in labels], width, label="All", color=PALETTE["navy"])
+    ax.bar(x, [label_distribution["train"][label] for label in labels], width, label="Train", color=PALETTE["teal"])
+    ax.bar(x + width, [label_distribution["test"][label] for label in labels], width, label="Test", color=PALETTE["bronze"])
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylabel("Number of Samples")
@@ -102,8 +114,8 @@ def plot_dataset_distribution(output_dir: Path) -> None:
     means = [length_summary[split]["mean"] for split in splits]
     medians = [length_summary[split]["median"] for split in splits]
     x = np.arange(len(splits))
-    ax.bar(x - 0.18, means, 0.36, label="Mean", color="#8172B2")
-    ax.bar(x + 0.18, medians, 0.36, label="Median", color="#CCB974")
+    ax.bar(x - 0.18, means, 0.36, label="Mean", color=PALETTE["navy"])
+    ax.bar(x + 0.18, medians, 0.36, label="Median", color=PALETTE["slate"])
     ax.set_xticks(x)
     ax.set_xticklabels([split.capitalize() for split in splits])
     ax.set_ylabel("Characters per Comment")
@@ -124,7 +136,7 @@ def plot_model_comparison(output_dir: Path) -> None:
     # Keep split ratios visible: distinct experiments must not share identical labels.
     rows.sort(key=lambda row: (_display_name(row.get("base_method", row["method"])), row.get("split_ratio", "")))
     methods = [_display_name(row["method"]) for row in rows]
-    colors = [METHOD_COLORS.get(_display_name(row.get("base_method", row["method"])), "#0072B2") for row in rows]
+    colors = [METHOD_COLORS.get(_display_name(row.get("base_method", row["method"])), PALETTE["navy"]) for row in rows]
     metrics = [("accuracy", "Accuracy"), ("macro_precision", "Macro precision"),
                ("macro_recall", "Macro recall"), ("macro_f1", "Macro F1"),
                ("weighted_precision", "Weighted precision"), ("weighted_recall", "Weighted recall"),
@@ -154,7 +166,7 @@ def plot_model_comparison(output_dir: Path) -> None:
     labels = ["Accuracy", "Macro\nprecision", "Macro\nrecall", "Macro F1", "Weighted F1"]
     values = np.array([[float(row[key]) for key in keys] for row in rows])
     fig, ax = plt.subplots(figsize=(8, max(3.8, len(rows) * 0.48)))
-    im = ax.imshow(values, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    im = ax.imshow(values, cmap=SCORE_CMAP, vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(np.arange(len(keys)), labels)
     ax.set_yticks(y, methods)
     ax.tick_params(length=0)
@@ -205,7 +217,7 @@ def plot_per_class_comparison(output_dir: Path, results: list[dict[str, object]]
             label=method,
             hatch="//" if "60/40" in method else ".." if "70/30" in method else "",
             edgecolor="white", linewidth=0.5,
-            color=METHOD_COLORS.get(base_method, "#4C72B0"),
+            color=METHOD_COLORS.get(base_method, PALETTE["navy"]),
             alpha=0.9,
         )
     ax.set_xticks(x)
@@ -230,17 +242,17 @@ def plot_confusion_matrix_figure(model_output_dir: Path) -> None:
     normalized = np.divide(matrix, row_sums, out=np.zeros_like(matrix), where=row_sums != 0)
 
     fig, ax = plt.subplots(figsize=(6, 5.5))
-    image = ax.imshow(normalized, cmap="Blues", vmin=0, vmax=1)
+    image = ax.imshow(normalized, cmap=SCORE_CMAP, vmin=0, vmax=1)
     ax.set_xticks(np.arange(len(labels)))
     ax.set_yticks(np.arange(len(labels)))
-    ax.set_xticklabels([label.capitalize() for label in labels])
-    ax.set_yticklabels([label.capitalize() for label in labels])
+    ax.set_xticklabels([label.lower() for label in labels], rotation=25, ha="right")
+    ax.set_yticklabels([label.lower() for label in labels])
     ax.set_xlabel("Predicted Label")
     ax.set_ylabel("True Label")
-    ax.set_title(f"{_directory_label(model_output_dir)}")
+    ax.set_title(f"Normalized Confusion Matrix\n{_directory_label(model_output_dir)}")
     for i in range(len(labels)):
         for j in range(len(labels)):
-            ax.text(j, i, f"{normalized[i, j]:.1%}", ha="center", va="center", fontsize=11,
+            ax.text(j, i, f"{normalized[i, j]:.2f}", ha="center", va="center", fontsize=11,
                     color="white" if normalized[i, j] > 0.6 else "black")
     fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04, label="Proportion within true class")
     _save_figure(fig, model_output_dir / "figures" / "confusion_matrix")
@@ -283,7 +295,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
             axes[0].plot(
                 [epoch for epoch, _ in points],
                 [value for _, value in points],
-                color="#4C72B0",
+                color=PALETTE["navy"],
                 alpha=0.15,
             )
             for epoch, value in points:
@@ -293,7 +305,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
             axes[0].plot(
                 [epoch for epoch, _ in points],
                 [value for _, value in points],
-                color="#C44E52",
+                color=PALETTE["bronze"],
                 alpha=0.15,
             )
             for epoch, value in points:
@@ -303,7 +315,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
             axes[1].plot(
                 [epoch for epoch, _ in points],
                 [value for _, value in points],
-                color="#55A868",
+                color=PALETTE["teal"],
                 alpha=0.15,
             )
             for epoch, value in points:
@@ -315,7 +327,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
                 ordered_epochs,
                 [np.mean(epoch_train_means[epoch]) for epoch in ordered_epochs],
                 marker="o",
-                color="#4C72B0",
+                color=PALETTE["navy"],
                 linewidth=2.5,
                 label="Train loss (mean)",
             )
@@ -325,7 +337,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
                 ordered_epochs,
                 [np.mean(epoch_eval_loss_means[epoch]) for epoch in ordered_epochs],
                 marker="s",
-                color="#C44E52",
+                color=PALETTE["bronze"],
                 linewidth=2.5,
                 label="Eval loss (mean)",
             )
@@ -343,7 +355,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
                 ordered_epochs,
                 [np.mean(epoch_eval_f1_means[epoch]) for epoch in ordered_epochs],
                 marker="o",
-                color="#55A868",
+                color=PALETTE["teal"],
                 linewidth=2.5,
                 label="Eval weighted F1 (mean)",
             )
@@ -383,9 +395,9 @@ def plot_training_curves(model_output_dir: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     fig.suptitle(_directory_label(model_output_dir))
     if epochs_train:
-        axes[0].plot(epochs_train, train_loss, marker="o", color="#4C72B0", label="Train loss")
+        axes[0].plot(epochs_train, train_loss, marker="o", color=PALETTE["navy"], label="Train loss")
     if epochs_eval:
-        axes[0].plot(epochs_eval, eval_loss, marker="s", color="#C44E52", label="Eval loss")
+        axes[0].plot(epochs_eval, eval_loss, marker="s", color=PALETTE["bronze"], label="Eval loss")
     axes[0].set_xlabel("Epoch")
     axes[0].set_ylabel("Loss")
     axes[0].set_title("Training and Evaluation Loss")
@@ -396,7 +408,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
 
     if epochs_eval and eval_f1:
         usable_epochs = epochs_eval[: len(eval_f1)]
-        axes[1].plot(usable_epochs, eval_f1, marker="o", color="#55A868", label="Eval weighted F1")
+        axes[1].plot(usable_epochs, eval_f1, marker="o", color=PALETTE["teal"], label="Eval weighted F1")
     axes[1].set_xlabel("Epoch")
     axes[1].set_ylabel("Score")
     axes[1].set_ylim(0, 1.0)

@@ -1,4 +1,6 @@
 ﻿method,base_method,type,split_ratio,train_ratio,test_ratio,accuracy,macro_precision,macro_recall,macro_f1,weighted_precision,weighted_recall,weighted_f1,report_dir
 RoBERTa,hfl/chinese-roberta-wwm-ext,transformer,80/20,0.8,0.2,0.8005,0.8002,0.7982,0.7992,0.8011,0.8005,0.8008,/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20
 BERT,bert-base-chinese,transformer,80/20,0.8,0.2,0.799,0.7958,0.7977,0.7966,0.7978,0.799,0.7983,/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20
+OpenAI (one-shot),OpenAI (one-shot),prompting,80/20,0.8,0.2,0.7424,0.7363,0.7278,0.7281,0.7362,0.7424,0.735,/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/openai-one-shot
+OpenAI (few-shot),OpenAI (few-shot),prompting,80/20,0.8,0.2,0.7407,0.7383,0.7197,0.7222,0.735,0.7407,0.7305,/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/openai-few-shot
 Baseline,Corpus Lexicon Baseline,corpus,80/20,0.8,0.2,0.5584,0.5523,0.5164,0.5122,0.5481,0.5584,0.5296,/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/corpus-lexicon-baseline

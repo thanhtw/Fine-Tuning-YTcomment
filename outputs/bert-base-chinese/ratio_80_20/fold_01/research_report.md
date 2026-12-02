@@ -11,7 +11,7 @@
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_01/checkpoints/checkpoint-1248`
+- Best checkpoint: `N/A`
 - Best selection metric: `0.7984`
 
 ## 2. Dataset Summary
@@ -28,46 +28,46 @@
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.7978 |
-| Macro Precision | 0.8041 |
-| Macro Recall | 0.7955 |
-| Macro F1 | 0.7994 |
-| Weighted Precision | 0.7994 |
-| Weighted Recall | 0.7978 |
-| Weighted F1 | 0.7984 |
+| Accuracy | 0.793 |
+| Macro Precision | 0.7961 |
+| Macro Recall | 0.7883 |
+| Macro F1 | 0.7918 |
+| Weighted Precision | 0.7921 |
+| Weighted Recall | 0.793 |
+| Weighted F1 | 0.7922 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8786 | 0.8261 | 0.8515 | 184 |
-| neutral | 0.708 | 0.7239 | 0.7159 | 268 |
-| positive | 0.8255 | 0.8364 | 0.8309 | 379 |
+| negative | 0.8588 | 0.8261 | 0.8421 | 184 |
+| neutral | 0.716 | 0.6866 | 0.701 | 268 |
+| positive | 0.8136 | 0.8522 | 0.8325 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 152 | 23 | 9 |
-| neutral | 16 | 194 | 58 |
-| positive | 5 | 57 | 317 |
+| negative | 152 | 22 | 10 |
+| neutral | 20 | 184 | 64 |
+| positive | 5 | 51 | 323 |
 
 ## 6. Error Analysis Preview
 
-1. True: `negative`, Pred: `positive`, Confidence: 0.998912
-   Text: 支持 Jeannie 沒做錯事,請大家不要網路霸凌,都是DoDo團隊的人,有他們才會有好影片看,不喜歡就按叉叉不要看就好,我反而覺得Ian一個人偏乾需要E人跟他互動,Ian支持他入鏡頭,我就支持,因為我是Do粉,我要一起散播愛
-
-2. True: `neutral`, Pred: `positive`, Confidence: 0.998888
-   Text: 耶!你喜歡風景太好了
-
-3. True: `neutral`, Pred: `positive`, Confidence: 0.998756
-   Text: 讓一些想飛不會飛的人能去享受 才示科技進步的意義 眼鏡是全景最好的方式 當下就是享受風景
-
-4. True: `neutral`, Pred: `positive`, Confidence: 0.998505
+1. True: `neutral`, Pred: `positive`, Confidence: 0.999936
    Text: Birdy 的毛披肩很溫暖 很對比 你穿好少
 
-5. True: `positive`, Pred: `neutral`, Confidence: 0.998403
-   Text: 台新國泰航空世界卡可以考慮
+2. True: `neutral`, Pred: `positive`, Confidence: 0.999932
+   Text: 耶!你喜歡風景太好了
+
+3. True: `neutral`, Pred: `positive`, Confidence: 0.999931
+   Text: 刚从邦劳潜水回来几天而以,你又让我十分的想念大海了
+
+4. True: `neutral`, Pred: `positive`, Confidence: 0.999923
+   Text: 哇,感謝分享,竺玉Yang吃的那碗是白醬嗎?料好滿滿滿喔!住台中真幸福,Hao的笑聲好可愛
+
+5. True: `neutral`, Pred: `positive`, Confidence: 0.999922
+   Text: 讚!
 
 ## 7. Saved Artifacts
 

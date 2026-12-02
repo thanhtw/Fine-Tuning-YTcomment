@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import statistics
 from pathlib import Path
 
@@ -127,6 +128,18 @@ def save_model_comparison(output_dir: Path, results: list[dict[str, object]]) ->
     )
     for row in rows:
         markdown_lines.append(f"- `{row['method']}`: `{row['report_dir']}`")
+
+    markdown_lines.extend([
+        "", "## Normalized Confusion Matrices", "",
+        "Rows are true labels and columns are predicted labels. Each row is normalized to sum to 1; a class with no examples is shown as zeros.",
+    ])
+    for result in results:
+        directory = Path(result["output_dir"])
+        if not (directory / "confusion_matrix.csv").exists():
+            continue
+        name = _paper_name(str(result["display_name"]))
+        image_path = Path(os.path.relpath(directory / "figures" / "confusion_matrix.png", output_dir)).as_posix()
+        markdown_lines.extend(["", f"### {name}", "", f"![Normalized confusion matrix for {name}](<{image_path}>)"])
 
     (output_dir / "model_comparison.md").write_text("\n".join(markdown_lines), encoding="utf-8")
     save_publication_details(output_dir, results)

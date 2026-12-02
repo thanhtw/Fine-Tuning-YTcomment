@@ -3,67 +3,67 @@
 ## 1. Experimental Setup
 
 - Model: `OpenAI (one-shot)`
-- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
+- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
 - Random seed: `42`
-- Train/test split: `4751` / `1188`
+- Train/test split: `3323` / `831`
 - Training stage: `Not applicable (inference-only method)`
 - Batch size setting: `8`
 - Max token length setting: `256`
 
 ## 2. Dataset Summary
 
-- Total examples: `5939`
-- Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
-- Representation summary (train): `{'count': 4751, 'note': 'No local fine-tuning stage for OpenAI prompt inference.'}`
-- Representation summary (test): `{'characters': {'count': 1188, 'min': 1, 'max': 2170, 'mean': 34.0278, 'median': 17.0}, 'prompt_example_count': 1}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
+- Total examples: `4154`
+- Full label distribution: `{'negative': 920, 'neutral': 1338, 'positive': 1896}`
+- Character length summary (all): `{'count': 4154, 'min': 1, 'max': 3049, 'mean': 39.6143, 'median': 17.0}`
+- Representation summary (train): `{'count': 3323, 'note': 'No local fine-tuning stage for OpenAI prompt inference.'}`
+- Representation summary (test): `{'characters': {'count': 831, 'min': 1, 'max': 2999, 'mean': 39.0313, 'median': 18}, 'prompt_example_count': 1}`
+- Train label distribution: `{'negative': 736, 'neutral': 1070, 'positive': 1517}`
+- Test label distribution: `{'negative': 184, 'neutral': 268, 'positive': 379}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.7424 |
-| Macro Precision | 0.7363 |
-| Macro Recall | 0.7278 |
-| Macro F1 | 0.7281 |
-| Weighted Precision | 0.7362 |
-| Weighted Recall | 0.7424 |
-| Weighted F1 | 0.735 |
+| Accuracy | 0.7533 |
+| Macro Precision | 0.7484 |
+| Macro Recall | 0.7408 |
+| Macro F1 | 0.7364 |
+| Weighted Precision | 0.7517 |
+| Weighted Recall | 0.7533 |
+| Weighted F1 | 0.7442 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.777 | 0.7857 | 0.7813 | 266 |
-| neutral | 0.67 | 0.5279 | 0.5905 | 377 |
-| positive | 0.7621 | 0.8697 | 0.8123 | 545 |
+| negative | 0.7376 | 0.8098 | 0.772 | 184 |
+| neutral | 0.7421 | 0.5261 | 0.6157 | 268 |
+| positive | 0.7654 | 0.8865 | 0.8215 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 209 | 36 | 21 |
-| neutral | 51 | 199 | 127 |
-| positive | 9 | 62 | 474 |
+| negative | 149 | 18 | 17 |
+| neutral | 41 | 141 | 86 |
+| positive | 12 | 31 | 336 |
 
 ## 6. Error Analysis Preview
 
-1. True: `negative`, Pred: `neutral`, Confidence: 0.0
-   Text: 事實證明,很多人真的會被新聞帶風向,然後不去了解背後的原由,也代表淪為政治操弄的多數人;換言之,台灣今天被冠了莫須有的罪,他國人民不也會貼我們標籤,念書卻無腦...... 第二,非洲不是國家,沒記錯超過50個國家,以偏概全真的挺不好的,起碼埃及、南非、衣索比亞、肯亞知道吧,難怪坦尚尼亞、甘比亞等留學生來台被問到無言。 我有兩個本國朋友在柬埔寨從事飯店、銀行工作,在首都金邊,年初也帶家人去那裡玩,沒什麼問題,頂多飲食不適應而已;柬埔寨跟片中6:50的先生所言的哥倫比亞一樣,犯罪集團通常會在某區,你不會進去也不可能進去,你不去踩線、人家也不想鳥你浪費資源,另類的安全。
+1. True: `neutral`, Pred: `positive`, Confidence: 0.0
+   Text: 沒安裝過+1 已戒臉書多年,Meta不是好公司,早點斷捨離是好事,善哉善哉
 
-2. True: `neutral`, Pred: `positive`, Confidence: 0.0
-   Text: 南無阿彌陀佛
+2. True: `positive`, Pred: `neutral`, Confidence: 0.0
+   Text: 發願「吃素一年」,或許可以成功。
 
 3. True: `negative`, Pred: `neutral`, Confidence: 0.0
-   Text: 群組每天早午晚安 無聊
+   Text: 其實台灣也有垃圾問題 甚至海邊的掩埋場是海廢的來源之一
 
-4. True: `negative`, Pred: `positive`, Confidence: 0.0
-   Text: 留言刷一排 沒有j小姐就是爽
+4. True: `neutral`, Pred: `positive`, Confidence: 0.0
+   Text: 謝謝你觀看!
 
-5. True: `negative`, Pred: `neutral`, Confidence: 0.0
-   Text: 原來以前沒有 我想說二十年前去好無聊 竟然不知道要下水看海龜 XDDDD
+5. True: `positive`, Pred: `neutral`, Confidence: 0.0
+   Text: 真的攏賀呷捏~
 
 ## 7. Saved Artifacts
 

@@ -13,9 +13,9 @@
     "eval_recall_macro": 0.8233058209012297,
     "eval_f1_macro": 0.8221195193414291,
     "eval_support_total": 831.0,
-    "eval_runtime": 1.0313,
-    "eval_samples_per_second": 805.8,
-    "eval_steps_per_second": 100.846,
+    "eval_runtime": 0.8588,
+    "eval_samples_per_second": 967.653,
+    "eval_steps_per_second": 121.102,
     "epoch": 10.0
   },
   "labels": {
@@ -93,11 +93,14 @@
     "seed": 42,
     "corpus_positive_threshold": 0.05,
     "corpus_negative_threshold": -0.05,
-    "openai_inference_modes": [],
+    "openai_inference_modes": [
+      "few-shot",
+      "one-shot"
+    ],
     "openai_model_name": "gpt-5.4-nano-2026-03-17",
     "openai_temperature": 0.3,
     "openai_max_tokens": 100,
-    "save_model_artifacts": true
+    "save_model_artifacts": false
   },
   "token_length_summary": {
     "train": {
@@ -115,7 +118,7 @@
       "median": 18
     }
   },
-  "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_04/checkpoints/checkpoint-4160",
+  "best_checkpoint": null,
   "best_metric": 0.824700769602664,
   "classification_report": {
     "negative": {
