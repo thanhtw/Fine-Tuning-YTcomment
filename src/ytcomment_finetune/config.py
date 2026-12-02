@@ -15,7 +15,7 @@ DEFAULT_MODELS = [
     "bert-base-chinese",
     "hfl/chinese-roberta-wwm-ext",
 ]
-DEFAULT_TEST_SIZES = [0.2, 0.3, 0.4]
+DEFAULT_TEST_SIZES = [0.2]
 
 
 @dataclass

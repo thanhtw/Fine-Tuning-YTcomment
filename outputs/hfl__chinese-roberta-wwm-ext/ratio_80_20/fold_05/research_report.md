@@ -3,71 +3,71 @@
 ## 1. Experimental Setup
 
 - Model: `hfl/chinese-roberta-wwm-ext (80/20, fold 5/10)`
-- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
+- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
 - Random seed: `42`
-- Train/test split: `4751` / `1188`
+- Train/test split: `3323` / `831`
 - Epochs: `10`
 - Batch size: `8`
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `N/A`
-- Best selection metric: `0.8208`
+- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20/fold_05/checkpoints/checkpoint-2080`
+- Best selection metric: `0.7962`
 
 ## 2. Dataset Summary
 
-- Total examples: `5939`
-- Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
-- Representation summary (train): `{'count': 4751, 'min': 3, 'max': 256, 'mean': 30.8032, 'median': 17}`
-- Representation summary (test): `{'count': 1188, 'min': 3, 'max': 256, 'mean': 31.8653, 'median': 17.0}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
+- Total examples: `4154`
+- Full label distribution: `{'negative': 920, 'neutral': 1338, 'positive': 1896}`
+- Character length summary (all): `{'count': 4154, 'min': 1, 'max': 3049, 'mean': 39.6143, 'median': 17.0}`
+- Representation summary (train): `{'count': 3323, 'min': 3, 'max': 256, 'mean': 31.5221, 'median': 18}`
+- Representation summary (test): `{'count': 831, 'min': 3, 'max': 256, 'mean': 31.3093, 'median': 18}`
+- Train label distribution: `{'negative': 736, 'neutral': 1070, 'positive': 1517}`
+- Test label distribution: `{'negative': 184, 'neutral': 268, 'positive': 379}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.8232 |
-| Macro Precision | 0.8227 |
-| Macro Recall | 0.8153 |
-| Macro F1 | 0.8175 |
-| Weighted Precision | 0.8214 |
-| Weighted Recall | 0.8232 |
-| Weighted F1 | 0.8207 |
+| Accuracy | 0.7954 |
+| Macro Precision | 0.8012 |
+| Macro Recall | 0.7886 |
+| Macro F1 | 0.7941 |
+| Weighted Precision | 0.798 |
+| Weighted Recall | 0.7954 |
+| Weighted F1 | 0.7962 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8507 | 0.8571 | 0.8539 | 266 |
-| neutral | 0.7855 | 0.6897 | 0.7345 | 377 |
-| positive | 0.8319 | 0.8991 | 0.8642 | 545 |
+| negative | 0.8683 | 0.788 | 0.8262 | 184 |
+| neutral | 0.7071 | 0.7388 | 0.7226 | 268 |
+| positive | 0.8281 | 0.8391 | 0.8336 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 228 | 25 | 13 |
-| neutral | 31 | 260 | 86 |
-| positive | 9 | 46 | 490 |
+| negative | 145 | 30 | 9 |
+| neutral | 13 | 198 | 57 |
+| positive | 9 | 52 | 318 |
 
 ## 6. Error Analysis Preview
 
-1. True: `negative`, Pred: `positive`, Confidence: 0.999915
-   Text: 啊你怎麼不算一下妳可憐的人生,黛要堅強要加油喔,我們挺你
+1. True: `neutral`, Pred: `negative`, Confidence: 0.999651
+   Text: 廁所裡的擺假人真的可怕~
 
-2. True: `negative`, Pred: `positive`, Confidence: 0.999915
-   Text: 啊你怎麼不算一下妳可憐的人生,黛要堅強要加油喔,我們挺你
+2. True: `neutral`, Pred: `negative`, Confidence: 0.999645
+   Text: @st94012 中國人沒文化 ,眾所皆知! 誰要去哪個講個話,都會被抓去關的國家? 笑死
 
-3. True: `neutral`, Pred: `positive`, Confidence: 0.999915
-   Text: 我看到你說的Barbie了!!!真的好漂亮喔喔喔喔!!!然後看到影片我又想到那塊甘草糖的味道了
+3. True: `neutral`, Pred: `negative`, Confidence: 0.999645
+   Text: 上次去吃小滿西點覺得很普通...
 
-4. True: `neutral`, Pred: `positive`, Confidence: 0.999914
-   Text: 我也期待多拉A夢被製作出來的一天!
+4. True: `neutral`, Pred: `negative`, Confidence: 0.999635
+   Text: 重點是人沒文化吧
 
-5. True: `neutral`, Pred: `positive`, Confidence: 0.999913
-   Text: 不但喜欢你的影片,还喜欢你的穿搭。以后可以分享一下吗?眼镜和帽子都超好看。
+5. True: `neutral`, Pred: `negative`, Confidence: 0.999548
+   Text: 生活到底是有多糟糕 才會說出這樣的話
 
 ## 7. Saved Artifacts
 

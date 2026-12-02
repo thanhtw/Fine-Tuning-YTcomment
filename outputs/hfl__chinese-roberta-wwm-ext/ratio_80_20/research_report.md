@@ -3,76 +3,76 @@
 ## 1. Experimental Setup
 
 - Model: `hfl/chinese-roberta-wwm-ext (80/20)`
-- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
+- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
 - Random seed: `42`
 - Validation strategy: `10 repeated stratified train/test splits`
 - Train/test ratio per split: `80/20`
-- Average fold train/eval size: `4751` / `1188`
+- Average fold train/eval size: `3323` / `831`
 - Epochs: `10`
 - Batch size: `8`
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `N/A`
-- Best selection metric: `0.8348`
+- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20/fold_04/checkpoints/checkpoint-1248`
+- Best selection metric: `0.8129`
 
 ## 2. Dataset Summary
 
-- Total examples: `5939`
-- Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
-- Representation summary (train): `{'count': 47510, 'min': 3, 'max': 256, 'mean': 31.178, 'median': 18.0}`
-- Representation summary (test): `{'count': 11880, 'min': 3, 'max': 256, 'mean': 30.3664, 'median': 17.0}`
-- Average train label distribution per fold: `{'negative': 1061.0, 'neutral': 1509.0, 'positive': 2181.0}`
-- Average eval label distribution per fold: `{'negative': 266.0, 'neutral': 377.0, 'positive': 545.0}`
+- Total examples: `4154`
+- Full label distribution: `{'negative': 920, 'neutral': 1338, 'positive': 1896}`
+- Character length summary (all): `{'count': 4154, 'min': 1, 'max': 3049, 'mean': 39.6143, 'median': 17.0}`
+- Representation summary (train): `{'count': 33230, 'min': 3, 'max': 256, 'mean': 31.5622, 'median': 18.0}`
+- Representation summary (test): `{'count': 8310, 'min': 3, 'max': 256, 'mean': 31.1491, 'median': 18.0}`
+- Average train label distribution per fold: `{'negative': 736.0, 'neutral': 1070.0, 'positive': 1517.0}`
+- Average eval label distribution per fold: `{'negative': 184.0, 'neutral': 268.0, 'positive': 379.0}`
 - Split ratio label: `80/20`
-- Fold metric means: `{'eval_loss': 1.354111, 'eval_accuracy': 0.816077, 'eval_precision_macro': 0.815765, 'eval_recall_macro': 0.813488, 'eval_f1_macro': 0.814182, 'eval_precision_weighted': 0.814627, 'eval_recall_weighted': 0.816077, 'eval_f1_weighted': 0.814888}`
-- Fold metric stds: `{'eval_loss': 0.102659, 'eval_accuracy': 0.010345, 'eval_precision_macro': 0.011764, 'eval_recall_macro': 0.011964, 'eval_f1_macro': 0.011736, 'eval_precision_weighted': 0.010158, 'eval_recall_weighted': 0.010345, 'eval_f1_weighted': 0.010144}`
+- Fold metric means: `{'eval_loss': 1.116946, 'eval_accuracy': 0.800481, 'eval_precision_macro': 0.800862, 'eval_recall_macro': 0.798241, 'eval_f1_macro': 0.798948, 'eval_precision_weighted': 0.801843, 'eval_recall_weighted': 0.800481, 'eval_f1_weighted': 0.800589}`
+- Fold metric stds: `{'eval_loss': 0.347556, 'eval_accuracy': 0.008281, 'eval_precision_macro': 0.007973, 'eval_recall_macro': 0.007822, 'eval_f1_macro': 0.007317, 'eval_precision_weighted': 0.008284, 'eval_recall_weighted': 0.008281, 'eval_f1_weighted': 0.008099}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.8161 |
-| Macro Precision | 0.8156 |
-| Macro Recall | 0.8135 |
-| Macro F1 | 0.8142 |
-| Weighted Precision | 0.8145 |
-| Weighted Recall | 0.8161 |
-| Weighted F1 | 0.8149 |
+| Accuracy | 0.8005 |
+| Macro Precision | 0.8002 |
+| Macro Recall | 0.7982 |
+| Macro F1 | 0.7992 |
+| Weighted Precision | 0.8011 |
+| Weighted Recall | 0.8005 |
+| Weighted F1 | 0.8008 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8581 | 0.8662 | 0.8621 | 2660 |
-| neutral | 0.753 | 0.7077 | 0.7297 | 3770 |
-| positive | 0.8356 | 0.8666 | 0.8508 | 5450 |
+| negative | 0.8434 | 0.8283 | 0.8358 | 1840 |
+| neutral | 0.717 | 0.7287 | 0.7228 | 2680 |
+| positive | 0.8402 | 0.8377 | 0.8389 | 3790 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 2304 | 254 | 102 |
-| neutral | 275 | 2668 | 827 |
-| positive | 106 | 621 | 4723 |
+| negative | 1524 | 237 | 79 |
+| neutral | 202 | 1953 | 525 |
+| positive | 81 | 534 | 3175 |
 
 ## 6. Error Analysis Preview
 
-1. True: `neutral`, Pred: `positive`, Confidence: 0.999949
-   Text: 耶!歡迎來我家鄉~推坑成功就是開心!
+1. True: `neutral`, Pred: `positive`, Confidence: 0.999933
+   Text: 好久不見!很懷念直播的時候!謝謝你還記得!超開心的跟大家一起打鬧
 
-2. True: `neutral`, Pred: `positive`, Confidence: 0.999948
-   Text: 耶!歡迎來我家鄉~推坑成功就是開心!
+2. True: `neutral`, Pred: `positive`, Confidence: 0.999929
+   Text: 哇,感謝分享,竺玉Yang吃的那碗是白醬嗎?料好滿滿滿喔!住台中真幸福,Hao的笑聲好可愛
 
-3. True: `neutral`, Pred: `positive`, Confidence: 0.999945
-   Text: 店家长得真好。祝愿素食情侣早生天才后代。
+3. True: `neutral`, Pred: `positive`, Confidence: 0.999927
+   Text: 好期待有一天可以出現哆啦A夢版。 那就真的是美夢成真了
 
-4. True: `neutral`, Pred: `positive`, Confidence: 0.999944
+4. True: `neutral`, Pred: `positive`, Confidence: 0.999925
    Text: Haha nice to meet you South Korean boy!
 
-5. True: `neutral`, Pred: `negative`, Confidence: 0.999944
-   Text: 小心野生猴群,被攻擊一點都不好玩。
+5. True: `neutral`, Pred: `positive`, Confidence: 0.999924
+   Text: 今天剛入手x5正打算跟白沙屯媽祖進香剛好看到妳的教學真的很即時又很好學 謝謝妳
 
 ## 7. Saved Artifacts
 

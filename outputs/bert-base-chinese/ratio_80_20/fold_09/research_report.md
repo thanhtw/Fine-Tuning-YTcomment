@@ -3,71 +3,71 @@
 ## 1. Experimental Setup
 
 - Model: `bert-base-chinese (80/20, fold 9/10)`
-- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
+- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
 - Random seed: `42`
-- Train/test split: `4751` / `1188`
+- Train/test split: `3323` / `831`
 - Epochs: `10`
 - Batch size: `8`
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `N/A`
-- Best selection metric: `0.8205`
+- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20/fold_09/checkpoints/checkpoint-416`
+- Best selection metric: `0.7834`
 
 ## 2. Dataset Summary
 
-- Total examples: `5939`
-- Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
-- Representation summary (train): `{'count': 4751, 'min': 3, 'max': 256, 'mean': 30.9874, 'median': 18}`
-- Representation summary (test): `{'count': 1188, 'min': 3, 'max': 256, 'mean': 30.3552, 'median': 17.0}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
+- Total examples: `4154`
+- Full label distribution: `{'negative': 920, 'neutral': 1338, 'positive': 1896}`
+- Character length summary (all): `{'count': 4154, 'min': 1, 'max': 3049, 'mean': 39.6143, 'median': 17.0}`
+- Representation summary (train): `{'count': 3323, 'min': 3, 'max': 256, 'mean': 31.5706, 'median': 18}`
+- Representation summary (test): `{'count': 831, 'min': 3, 'max': 256, 'mean': 30.302, 'median': 17}`
+- Train label distribution: `{'negative': 736, 'neutral': 1070, 'positive': 1517}`
+- Test label distribution: `{'negative': 184, 'neutral': 268, 'positive': 379}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.8123 |
-| Macro Precision | 0.809 |
-| Macro Recall | 0.8147 |
-| Macro F1 | 0.811 |
-| Weighted Precision | 0.8102 |
-| Weighted Recall | 0.8123 |
-| Weighted F1 | 0.8105 |
+| Accuracy | 0.787 |
+| Macro Precision | 0.7759 |
+| Macro Recall | 0.7939 |
+| Macro F1 | 0.7803 |
+| Weighted Precision | 0.7868 |
+| Weighted Recall | 0.787 |
+| Weighted F1 | 0.7834 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8357 | 0.8985 | 0.8659 | 266 |
-| neutral | 0.7565 | 0.6923 | 0.723 | 377 |
-| positive | 0.8348 | 0.8532 | 0.8439 | 545 |
+| negative | 0.7478 | 0.9185 | 0.8244 | 184 |
+| neutral | 0.7434 | 0.6269 | 0.6802 | 268 |
+| positive | 0.8364 | 0.8364 | 0.8364 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 239 | 20 | 7 |
-| neutral | 31 | 261 | 85 |
-| positive | 16 | 64 | 465 |
+| negative | 169 | 10 | 5 |
+| neutral | 43 | 168 | 57 |
+| positive | 14 | 48 | 317 |
 
 ## 6. Error Analysis Preview
 
-1. True: `neutral`, Pred: `positive`, Confidence: 0.999947
-   Text: 葡吉的奶露真的讚,羅宋大推加熊賀
+1. True: `neutral`, Pred: `positive`, Confidence: 0.98967
+   Text: @許陪 耶你喜歡太好了
 
-2. True: `neutral`, Pred: `positive`, Confidence: 0.999945
-   Text: 林同學的眼神很嫵媚耶
+2. True: `neutral`, Pred: `positive`, Confidence: 0.98964
+   Text: 店家长得真好。祝愿素食情侣早生天才后代。
 
-3. True: `neutral`, Pred: `positive`, Confidence: 0.999943
-   Text: 一定要好好打扮的哈哈哈
+3. True: `neutral`, Pred: `positive`, Confidence: 0.988233
+   Text: 好期待有一天可以出現哆啦A夢版。 那就真的是美夢成真了
 
-4. True: `neutral`, Pred: `positive`, Confidence: 0.999942
-   Text: 哇~~~恭喜畢業!導演好會拍攝和說故事~~~去年底和女友在日本生活2個月,影片中的每一條都好有感覺!看到最後也是默默流下眼淚~在疏離感的國度生活遇到溫暖的人們需要珍惜
+4. True: `neutral`, Pred: `positive`, Confidence: 0.987585
+   Text: 辛苦了!上帝同在
 
-5. True: `neutral`, Pred: `positive`, Confidence: 0.999942
-   Text: 葡吉羅宋真的超好吃,外面脆脆的,都平日去排隊等出爐,奶露也很讚。乳酪也很讚
+5. True: `neutral`, Pred: `positive`, Confidence: 0.986253
+   Text: +1 期待 我小時候就一直希望有天哆啦A夢能被製造出來!
 
 ## 7. Saved Artifacts
 

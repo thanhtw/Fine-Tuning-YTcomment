@@ -3,71 +3,71 @@
 ## 1. Experimental Setup
 
 - Model: `hfl/chinese-roberta-wwm-ext (80/20, fold 1/10)`
-- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
+- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
 - Random seed: `42`
-- Train/test split: `4751` / `1188`
+- Train/test split: `3323` / `831`
 - Epochs: `10`
 - Batch size: `8`
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `N/A`
-- Best selection metric: `0.8274`
+- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20/fold_01/checkpoints/checkpoint-832`
+- Best selection metric: `0.7992`
 
 ## 2. Dataset Summary
 
-- Total examples: `5939`
-- Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
-- Representation summary (train): `{'count': 4751, 'min': 3, 'max': 256, 'mean': 31.3496, 'median': 18}`
-- Representation summary (test): `{'count': 1188, 'min': 3, 'max': 256, 'mean': 29.6801, 'median': 17.0}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
+- Total examples: `4154`
+- Full label distribution: `{'negative': 920, 'neutral': 1338, 'positive': 1896}`
+- Character length summary (all): `{'count': 4154, 'min': 1, 'max': 3049, 'mean': 39.6143, 'median': 17.0}`
+- Representation summary (train): `{'count': 3323, 'min': 3, 'max': 256, 'mean': 31.4728, 'median': 18}`
+- Representation summary (test): `{'count': 831, 'min': 3, 'max': 256, 'mean': 31.5066, 'median': 18}`
+- Train label distribution: `{'negative': 736, 'neutral': 1070, 'positive': 1517}`
+- Test label distribution: `{'negative': 184, 'neutral': 268, 'positive': 379}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.8182 |
-| Macro Precision | 0.8201 |
-| Macro Recall | 0.8166 |
-| Macro F1 | 0.8178 |
-| Weighted Precision | 0.8164 |
-| Weighted Recall | 0.8182 |
-| Weighted F1 | 0.8167 |
+| Accuracy | 0.799 |
+| Macro Precision | 0.8048 |
+| Macro Recall | 0.7907 |
+| Macro F1 | 0.797 |
+| Weighted Precision | 0.8004 |
+| Weighted Recall | 0.799 |
+| Weighted F1 | 0.7992 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8731 | 0.8797 | 0.8764 | 266 |
-| neutral | 0.7586 | 0.7003 | 0.7283 | 377 |
-| positive | 0.8287 | 0.8697 | 0.8487 | 545 |
+| negative | 0.8743 | 0.7935 | 0.8319 | 184 |
+| neutral | 0.7159 | 0.7239 | 0.7199 | 268 |
+| positive | 0.8244 | 0.8549 | 0.8394 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 234 | 22 | 10 |
-| neutral | 25 | 264 | 88 |
-| positive | 9 | 62 | 474 |
+| negative | 146 | 28 | 10 |
+| neutral | 15 | 194 | 59 |
+| positive | 6 | 49 | 324 |
 
 ## 6. Error Analysis Preview
 
-1. True: `neutral`, Pred: `positive`, Confidence: 0.999949
-   Text: 耶!歡迎來我家鄉~推坑成功就是開心!
+1. True: `neutral`, Pred: `positive`, Confidence: 0.992986
+   Text: 耶!你喜歡風景太好了
 
-2. True: `neutral`, Pred: `positive`, Confidence: 0.999945
-   Text: 店家长得真好。祝愿素食情侣早生天才后代。
+2. True: `neutral`, Pred: `positive`, Confidence: 0.992394
+   Text: 好久不見!很懷念直播的時候!謝謝你還記得!超開心的跟大家一起打鬧
 
-3. True: `neutral`, Pred: `positive`, Confidence: 0.999944
-   Text: Haha nice to meet you South Korean boy!
+3. True: `positive`, Pred: `negative`, Confidence: 0.991785
+   Text: 這集太水了~~~~~
 
-4. True: `neutral`, Pred: `positive`, Confidence: 0.999942
-   Text: 小象黑发更好看!这边的香蕉饮食有趣哎,还包肉
+4. True: `neutral`, Pred: `positive`, Confidence: 0.991042
+   Text: 讚!
 
-5. True: `neutral`, Pred: `positive`, Confidence: 0.999941
-   Text: 恭喜
+5. True: `neutral`, Pred: `positive`, Confidence: 0.990025
+   Text: 從四季開始進音樂之後就一路雞皮疙瘩到結束每次看完導演的影片都讓人有所反思 更愛惜生命的一切 希望接下來你新的生活挑戰都可以順利
 
 ## 7. Saved Artifacts
 

@@ -16,13 +16,43 @@ import numpy as np
 
 
 FIGURE_FORMATS = ("png", "pdf")
-METHOD_COLORS = {
-    "Corpus Lexicon Baseline": "#C44E52",
-    "OpenAI (few-shot)": "#8172B2",
-    "OpenAI (one-shot)": "#CCB974",
-    "bert-base-chinese": "#4C72B0",
-    "hfl/chinese-roberta-wwm-ext": "#55A868",
+# Publication labels are separate from checkpoint identifiers and report paths.
+MODEL_LABELS = {
+    "Corpus Lexicon Baseline": "Baseline",
+    "corpus-lexicon-baseline": "Baseline",
+    "bert-base-chinese": "BERT",
+    "hfl/chinese-roberta-wwm-ext": "RoBERTa",
+    "hfl__chinese-roberta-wwm-ext": "RoBERTa",
 }
+METHOD_COLORS = {
+    "Baseline": "#777777",
+    "BERT": "#0072B2",
+    "RoBERTa": "#009E73",
+    "OpenAI (few-shot)": "#CC79A7",
+    "OpenAI (one-shot)": "#E69F00",
+}
+plt.rcParams.update({
+    "font.family": "serif", "font.serif": ["DejaVu Serif"],
+    "font.size": 10, "axes.titlesize": 12, "axes.labelsize": 11,
+    "legend.fontsize": 9, "axes.linewidth": 0.7,
+    "pdf.fonttype": 42, "ps.fonttype": 42,
+    "figure.constrained_layout.use": True, "savefig.facecolor": "white",
+    "axes.axisbelow": True,
+})
+
+
+def _display_name(value: str) -> str:
+    for identifier, label in MODEL_LABELS.items():
+        if value == identifier or value.startswith(identifier + " ("):
+            return label + value[len(identifier):].replace(" (80/20)", "")
+    return value
+
+
+def _directory_label(path: Path) -> str:
+    if path.name.startswith("ratio_"):
+        ratio = path.name.removeprefix("ratio_").replace("_", "/").replace("p", ".")
+        return f"{_display_name(path.parent.name)} ({ratio})"
+    return _display_name(path.name)
 
 
 def _read_csv_rows(csv_path: Path) -> list[dict[str, str]]:
@@ -40,7 +70,7 @@ def _save_figure(fig: plt.Figure, output_stem: Path) -> None:
 def _style_axes(ax: plt.Axes) -> None:
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", linestyle="--", alpha=0.3)
+    ax.grid(axis="y", linestyle=":", alpha=0.35)
 
 
 def plot_dataset_distribution(output_dir: Path) -> None:
@@ -89,43 +119,52 @@ def plot_model_comparison(output_dir: Path) -> None:
         return
 
     rows = _read_csv_rows(comparison_path)
-    methods = [row["method"] for row in rows]
-    colors = [METHOD_COLORS.get(row.get("base_method", row["method"]), "#4C72B0") for row in rows]
+    if not rows:
+        return
+    # Keep split ratios visible: distinct experiments must not share identical labels.
+    rows.sort(key=lambda row: (_display_name(row.get("base_method", row["method"])), row.get("split_ratio", "")))
+    methods = [_display_name(row["method"]) for row in rows]
+    colors = [METHOD_COLORS.get(_display_name(row.get("base_method", row["method"])), "#0072B2") for row in rows]
+    metrics = [("accuracy", "Accuracy"), ("macro_precision", "Macro precision"),
+               ("macro_recall", "Macro recall"), ("macro_f1", "Macro F1"),
+               ("weighted_precision", "Weighted precision"), ("weighted_recall", "Weighted recall"),
+               ("weighted_f1", "Weighted F1")]
+    y = np.arange(len(rows))
+    for key, title in metrics:
+        fig, ax = plt.subplots(figsize=(5.5, max(2.8, len(rows) * 0.6)))
+        values = [float(row[key]) for row in rows]
+        ax.barh(y, values, color=colors, height=0.55)
+        for position, value in enumerate(values):
+            ax.text(value + 0.015, position, f"{value:.3f}", va="center", fontsize=10)
+        ax.set_xlim(0, 1.08)
+        ax.set_xticks([0, 0.25, 0.5, 0.75, 1])
+        ax.set_xlabel("Score")
+        ax.set_title(title)
+        ax.set_yticks(y, methods)
+        ax.invert_yaxis()
+        _style_axes(ax)
+        ax.grid(False, axis="y")
+        ax.grid(axis="x", linestyle=":", alpha=0.35)
+        _save_figure(fig, output_dir / "figures" / f"model_comparison_{key}")
+    # Retire the superseded combined panel to avoid using an outdated figure.
+    for extension in FIGURE_FORMATS:
+        (output_dir / "figures" / f"model_comparison_overall.{extension}").unlink(missing_ok=True)
 
-    metric_names = [
-        ("accuracy", "Accuracy"),
-        ("macro_f1", "Macro F1"),
-        ("weighted_f1", "Weighted F1"),
-    ]
-    x = np.arange(len(methods))
-    width = 0.22
-
-    fig, ax = plt.subplots(figsize=(10, 5.5))
-    for offset, (metric_key, metric_label) in zip((-width, 0, width), metric_names):
-        values = [float(row[metric_key]) for row in rows]
-        ax.bar(x + offset, values, width, label=metric_label, alpha=0.9)
-        for xpos, value in zip(x + offset, values):
-            ax.text(xpos, value + 0.01, f"{value:.3f}", ha="center", va="bottom", fontsize=8)
-    ax.set_xticks(x)
-    ax.set_xticklabels(methods, rotation=20, ha="right")
-    ax.set_ylim(0, 1.0)
-    ax.set_ylabel("Score")
-    ax.set_title("Overall Performance Comparison")
-    ax.legend(frameon=False)
-    _style_axes(ax)
-    _save_figure(fig, output_dir / "figures" / "model_comparison_overall")
-
-    metric_names = ["accuracy", "macro_precision", "macro_recall", "macro_f1", "weighted_f1"]
-    metric_labels = ["Accuracy", "Macro P", "Macro R", "Macro F1", "Weighted F1"]
-    fig, ax = plt.subplots(figsize=(9, 5.5))
-    for method, color, row in zip(methods, colors, rows):
-        values = [float(row[name]) for name in metric_names]
-        ax.plot(metric_labels, values, marker="o", linewidth=2, label=method, color=color)
-    ax.set_ylim(0, 1.0)
-    ax.set_ylabel("Score")
-    ax.set_title("Metric Profile by Method")
-    ax.legend(frameon=False)
-    ax.grid(axis="y", linestyle="--", alpha=0.3)
+    keys = ["accuracy", "macro_precision", "macro_recall", "macro_f1", "weighted_f1"]
+    labels = ["Accuracy", "Macro\nprecision", "Macro\nrecall", "Macro F1", "Weighted F1"]
+    values = np.array([[float(row[key]) for key in keys] for row in rows])
+    fig, ax = plt.subplots(figsize=(8, max(3.8, len(rows) * 0.48)))
+    im = ax.imshow(values, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    ax.set_xticks(np.arange(len(keys)), labels)
+    ax.set_yticks(y, methods)
+    ax.tick_params(length=0)
+    for i in range(len(rows)):
+        for j in range(len(keys)):
+            ax.text(j, i, f"{values[i, j]:.3f}", ha="center", va="center",
+                    color="white" if values[i, j] > 0.6 else "black", fontsize=9)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    fig.colorbar(im, ax=ax, label="Score", fraction=0.035, pad=0.04)
     _save_figure(fig, output_dir / "figures" / "model_metric_profile")
 
 
@@ -144,8 +183,8 @@ def plot_per_class_comparison(output_dir: Path, results: list[dict[str, object]]
         all_labels = [row["label"] for row in rows]
         method_tables.append(
             (
-                result["display_name"],
-                result.get("base_display_name", result["display_name"]),
+                _display_name(result["display_name"]),
+                _display_name(result.get("base_display_name", result["display_name"])),
                 label_to_f1,
             )
         )
@@ -164,15 +203,17 @@ def plot_per_class_comparison(output_dir: Path, results: list[dict[str, object]]
             values,
             width,
             label=method,
+            hatch="//" if "60/40" in method else ".." if "70/30" in method else "",
+            edgecolor="white", linewidth=0.5,
             color=METHOD_COLORS.get(base_method, "#4C72B0"),
             alpha=0.9,
         )
     ax.set_xticks(x)
-    ax.set_xticklabels(all_labels)
+    ax.set_xticklabels([label.capitalize() for label in all_labels])
     ax.set_ylim(0, 1.0)
     ax.set_ylabel("F1 Score")
     ax.set_title("Per-Class F1 Comparison")
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3)
     _style_axes(ax)
     _save_figure(fig, output_dir / "figures" / "per_class_f1_comparison")
 
@@ -192,15 +233,16 @@ def plot_confusion_matrix_figure(model_output_dir: Path) -> None:
     image = ax.imshow(normalized, cmap="Blues", vmin=0, vmax=1)
     ax.set_xticks(np.arange(len(labels)))
     ax.set_yticks(np.arange(len(labels)))
-    ax.set_xticklabels(labels, rotation=20)
-    ax.set_yticklabels(labels)
+    ax.set_xticklabels([label.capitalize() for label in labels])
+    ax.set_yticklabels([label.capitalize() for label in labels])
     ax.set_xlabel("Predicted Label")
     ax.set_ylabel("True Label")
-    ax.set_title(f"Normalized Confusion Matrix\n{model_output_dir.name}")
+    ax.set_title(f"{_directory_label(model_output_dir)}")
     for i in range(len(labels)):
         for j in range(len(labels)):
-            ax.text(j, i, f"{normalized[i, j]:.2f}", ha="center", va="center", fontsize=9)
-    fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
+            ax.text(j, i, f"{normalized[i, j]:.1%}", ha="center", va="center", fontsize=11,
+                    color="white" if normalized[i, j] > 0.6 else "black")
+    fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04, label="Proportion within true class")
     _save_figure(fig, model_output_dir / "figures" / "confusion_matrix")
 
 
@@ -231,7 +273,8 @@ def plot_training_curves(model_output_dir: Path) -> None:
         if not fold_train_loss and not fold_eval_loss:
             return
 
-        fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+        fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+        fig.suptitle(_directory_label(model_output_dir))
         epoch_train_means: dict[float, list[float]] = {}
         epoch_eval_loss_means: dict[float, list[float]] = {}
         epoch_eval_f1_means: dict[float, list[float]] = {}
@@ -290,7 +333,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
         axes[0].set_ylabel("Loss")
         axes[0].set_title("Cross-Validation Loss by Epoch")
         axes[0].legend(frameon=False)
-        axes[0].grid(axis="y", linestyle="--", alpha=0.3)
+        axes[0].grid(axis="y", linestyle=":", alpha=0.35)
         axes[0].spines["top"].set_visible(False)
         axes[0].spines["right"].set_visible(False)
 
@@ -309,7 +352,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
         axes[1].set_ylim(0, 1.0)
         axes[1].set_title("Cross-Validation F1 by Epoch")
         axes[1].legend(frameon=False)
-        axes[1].grid(axis="y", linestyle="--", alpha=0.3)
+        axes[1].grid(axis="y", linestyle=":", alpha=0.35)
         axes[1].spines["top"].set_visible(False)
         axes[1].spines["right"].set_visible(False)
         _save_figure(fig, model_output_dir / "figures" / "training_curves")
@@ -337,7 +380,8 @@ def plot_training_curves(model_output_dir: Path) -> None:
     if not epochs_train and not epochs_eval:
         return
 
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    fig.suptitle(_directory_label(model_output_dir))
     if epochs_train:
         axes[0].plot(epochs_train, train_loss, marker="o", color="#4C72B0", label="Train loss")
     if epochs_eval:
@@ -346,7 +390,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
     axes[0].set_ylabel("Loss")
     axes[0].set_title("Training and Evaluation Loss")
     axes[0].legend(frameon=False)
-    axes[0].grid(axis="y", linestyle="--", alpha=0.3)
+    axes[0].grid(axis="y", linestyle=":", alpha=0.35)
     axes[0].spines["top"].set_visible(False)
     axes[0].spines["right"].set_visible(False)
 
@@ -358,7 +402,7 @@ def plot_training_curves(model_output_dir: Path) -> None:
     axes[1].set_ylim(0, 1.0)
     axes[1].set_title("Evaluation F1 by Epoch")
     axes[1].legend(frameon=False)
-    axes[1].grid(axis="y", linestyle="--", alpha=0.3)
+    axes[1].grid(axis="y", linestyle=":", alpha=0.35)
     axes[1].spines["top"].set_visible(False)
     axes[1].spines["right"].set_visible(False)
     _save_figure(fig, model_output_dir / "figures" / "training_curves")

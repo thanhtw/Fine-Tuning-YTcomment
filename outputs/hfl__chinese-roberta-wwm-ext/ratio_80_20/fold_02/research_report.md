@@ -3,71 +3,71 @@
 ## 1. Experimental Setup
 
 - Model: `hfl/chinese-roberta-wwm-ext (80/20, fold 2/10)`
-- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
+- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
 - Random seed: `42`
-- Train/test split: `4751` / `1188`
+- Train/test split: `3323` / `831`
 - Epochs: `10`
 - Batch size: `8`
 - Max token length: `256`
 - Learning rate: `2e-05`
 - Weight decay: `0.01`
-- Best checkpoint: `N/A`
-- Best selection metric: `0.796`
+- Best checkpoint: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20/fold_02/checkpoints/checkpoint-3328`
+- Best selection metric: `0.7857`
 
 ## 2. Dataset Summary
 
-- Total examples: `5939`
-- Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
-- Representation summary (train): `{'count': 4751, 'min': 3, 'max': 256, 'mean': 31.1265, 'median': 17}`
-- Representation summary (test): `{'count': 1188, 'min': 3, 'max': 256, 'mean': 30.5724, 'median': 18.0}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
+- Total examples: `4154`
+- Full label distribution: `{'negative': 920, 'neutral': 1338, 'positive': 1896}`
+- Character length summary (all): `{'count': 4154, 'min': 1, 'max': 3049, 'mean': 39.6143, 'median': 17.0}`
+- Representation summary (train): `{'count': 3323, 'min': 3, 'max': 256, 'mean': 31.6151, 'median': 18}`
+- Representation summary (test): `{'count': 831, 'min': 3, 'max': 256, 'mean': 30.9374, 'median': 17}`
+- Train label distribution: `{'negative': 736, 'neutral': 1070, 'positive': 1517}`
+- Test label distribution: `{'negative': 184, 'neutral': 268, 'positive': 379}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.7946 |
-| Macro Precision | 0.7925 |
-| Macro Recall | 0.7888 |
-| Macro F1 | 0.7906 |
-| Weighted Precision | 0.7942 |
-| Weighted Recall | 0.7946 |
-| Weighted F1 | 0.7944 |
+| Accuracy | 0.787 |
+| Macro Precision | 0.785 |
+| Macro Recall | 0.791 |
+| Macro F1 | 0.7877 |
+| Weighted Precision | 0.7849 |
+| Weighted Recall | 0.787 |
+| Weighted F1 | 0.7857 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.8346 | 0.8158 | 0.8251 | 266 |
-| neutral | 0.7105 | 0.7029 | 0.7067 | 377 |
-| positive | 0.8324 | 0.8477 | 0.84 | 545 |
+| negative | 0.8351 | 0.8804 | 0.8571 | 184 |
+| neutral | 0.698 | 0.6642 | 0.6807 | 268 |
+| positive | 0.822 | 0.8285 | 0.8252 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 217 | 39 | 10 |
-| neutral | 29 | 265 | 83 |
-| positive | 14 | 69 | 462 |
+| negative | 162 | 20 | 2 |
+| neutral | 24 | 178 | 66 |
+| positive | 8 | 57 | 314 |
 
 ## 6. Error Analysis Preview
 
-1. True: `neutral`, Pred: `positive`, Confidence: 0.999948
-   Text: 耶!歡迎來我家鄉~推坑成功就是開心!
+1. True: `positive`, Pred: `neutral`, Confidence: 0.999909
+   Text: @XuanLin等你再去澳門找答案,然後我想說當年立方的歌唱比賽,我也有看
 
-2. True: `neutral`, Pred: `positive`, Confidence: 0.999943
-   Text: 雖然雪寶很可愛 but I still wanna remind you that Eric is the true love(講的像有其他人也支持一樣
+2. True: `positive`, Pred: `neutral`, Confidence: 0.999908
+   Text: 想請教rose spa那間是可以用什麼方式預約的
 
-3. True: `neutral`, Pred: `positive`, Confidence: 0.999943
-   Text: 踏穩腳步,持續前進~ 我相信有天會出現一個團聚的時刻,然後永不分離
+3. True: `negative`, Pred: `neutral`, Confidence: 0.999905
+   Text: 到目前機台有什麼問題嗎
 
-4. True: `neutral`, Pred: `positive`, Confidence: 0.999943
-   Text: 哇~~~恭喜畢業!導演好會拍攝和說故事~~~去年底和女友在日本生活2個月,影片中的每一條都好有感覺!看到最後也是默默流下眼淚~在疏離感的國度生活遇到溫暖的人們需要珍惜
+4. True: `negative`, Pred: `neutral`, Confidence: 0.999904
+   Text: 台灣健保免費,你聽誰說的?
 
-5. True: `neutral`, Pred: `positive`, Confidence: 0.999941
-   Text: 福屋如果能來臺北快閃多好
+5. True: `negative`, Pred: `neutral`, Confidence: 0.999903
+   Text: 我在台灣開公車一天15小時,月休四天
 
 ## 7. Saved Artifacts
 

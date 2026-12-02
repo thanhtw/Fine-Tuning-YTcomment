@@ -145,7 +145,7 @@ EPOCHS=3
 LEARNING_RATE=2e-5
 WEIGHT_DECAY=0.01
 TEST_SIZE=0.2
-TEST_SIZES=0.2,0.3,0.4
+TEST_SIZES=0.2
 CROSS_VALIDATION_FOLDS=10
 SEED=42
 CORPUS_POSITIVE_THRESHOLD=0.05
@@ -169,7 +169,7 @@ PYTHONNOUSERSITE=1 python train_hf_models.py --openai-inference-modes few-shot o
 
 `TEST_SIZES` controls the transformer train/test ratios. For example:
 
-- `TEST_SIZES=0.2,0.3,0.4` runs BERT and RoBERTa with `80/20`, `70/30`, and `60/40` splits.
+- `TEST_SIZES=0.2` runs BERT and RoBERTa with only the `80/20` split.
 - `CROSS_VALIDATION_FOLDS=10` keeps 10 stratified evaluation folds for every configured ratio.
 - When `TEST_SIZE` and `TEST_SIZES` are both present, `TEST_SIZES` takes precedence for transformers.
 
@@ -331,3 +331,32 @@ The most useful files for research writing are:
 - `scripts/train.py`: alternative runner
 
 Both launch the same pipeline.
+
+## Paper Figures
+
+Regenerate figures from saved experiment results without retraining:
+
+```bash
+conda activate ytcomment-hf
+PYTHONNOUSERSITE=1 python scripts/generate_figures.py
+```
+
+Figures use the publication labels **BERT**, **RoBERTa**, and **Baseline**.
+The default comparison includes only the 80/20 train/test setting.
+Comparison and dataset figures are saved in `outputs/figures/`; confusion
+matrices and training curves are saved in each method/ratio's `figures/` directory.
+Each figure is exported as a 300 dpi PNG and a vector PDF with embedded TrueType
+fonts. Use PDF for manuscript submission where supported. Figures reflect the
+saved results; changing the configured dataset requires rerunning training to
+produce results for that dataset.
+
+The default experiment and standalone figure generator use only the 80/20
+train/test split. Existing 70/30 and 60/40 results are retained on disk but
+excluded from regenerated comparison figures and tables.
+
+Each comparison metric now has its own `model_comparison_<metric>.png` and
+`.pdf` figure. `outputs/model_comparison.md` includes metric definitions,
+per-class results, saved settings, repeated-split mean and sample SD, and
+evaluation limitations. `model_comparison_detailed.csv` separates pooled
+metrics from split means and SDs; `model_comparison_per_class.csv` contains
+class precision, recall, F1, and evaluation support.

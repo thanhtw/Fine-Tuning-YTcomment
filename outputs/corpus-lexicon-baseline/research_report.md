@@ -3,67 +3,67 @@
 ## 1. Experimental Setup
 
 - Model: `Corpus Lexicon Baseline`
-- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx`
+- Data file: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
 - Random seed: `42`
-- Train/test split: `4751` / `1188`
+- Train/test split: `3323` / `831`
 - Training stage: `Not applicable (inference-only method)`
 - Batch size setting: `8`
 - Max token length setting: `256`
 
 ## 2. Dataset Summary
 
-- Total examples: `5939`
-- Full label distribution: `{'negative': 1327, 'neutral': 1886, 'positive': 2726}`
-- Character length summary (all): `{'count': 5939, 'min': 1, 'max': 3049, 'mean': 38.5553, 'median': 17}`
-- Representation summary (train): `{'count': 4751, 'note': 'No training stage for corpus baseline.'}`
-- Representation summary (test): `{'match_count': {'count': 1188, 'min': 0, 'max': 360, 'mean': 4.5488, 'median': 2.0}, 'absolute_score': {'count': 1188, 'min': 0.0, 'max': 12.100717, 'mean': 0.616, 'median': 0.3697}}`
-- Train label distribution: `{'negative': 1061, 'neutral': 1509, 'positive': 2181}`
-- Test label distribution: `{'negative': 266, 'neutral': 377, 'positive': 545}`
+- Total examples: `4154`
+- Full label distribution: `{'negative': 920, 'neutral': 1338, 'positive': 1896}`
+- Character length summary (all): `{'count': 4154, 'min': 1, 'max': 3049, 'mean': 39.6143, 'median': 17.0}`
+- Representation summary (train): `{'count': 3323, 'note': 'No training stage for corpus baseline.'}`
+- Representation summary (test): `{'match_count': {'count': 831, 'min': 0, 'max': 263, 'mean': 5.0205, 'median': 2}, 'absolute_score': {'count': 831, 'min': 0.0, 'max': 20.633502, 'mean': 0.6914, 'median': 0.3901}}`
+- Train label distribution: `{'negative': 736, 'neutral': 1070, 'positive': 1517}`
+- Test label distribution: `{'negative': 184, 'neutral': 268, 'positive': 379}`
 
 ## 3. Overall Test Metrics
 
 | Metric | Value |
 | --- | --- |
-| Accuracy | 0.5354 |
-| Macro Precision | 0.5123 |
-| Macro Recall | 0.4957 |
-| Macro F1 | 0.49 |
-| Weighted Precision | 0.5119 |
-| Weighted Recall | 0.5354 |
-| Weighted F1 | 0.5084 |
+| Accuracy | 0.5584 |
+| Macro Precision | 0.5523 |
+| Macro Recall | 0.5164 |
+| Macro F1 | 0.5122 |
+| Weighted Precision | 0.5481 |
+| Weighted Recall | 0.5584 |
+| Weighted F1 | 0.5296 |
 
 ## 4. Per-Class Performance
 
 | Label | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
-| negative | 0.5955 | 0.4925 | 0.5391 | 266 |
-| neutral | 0.3773 | 0.2202 | 0.2781 | 377 |
-| positive | 0.5642 | 0.7743 | 0.6527 | 545 |
+| negative | 0.6081 | 0.4891 | 0.5422 | 184 |
+| neutral | 0.4855 | 0.25 | 0.33 | 268 |
+| positive | 0.5633 | 0.81 | 0.6645 | 379 |
 
 ## 5. Confusion Matrix
 
 | True / Pred | negative | neutral | positive |
 | --- | --- | --- | --- |
-| negative | 131 | 31 | 104 |
-| neutral | 72 | 83 | 222 |
-| positive | 17 | 106 | 422 |
+| negative | 90 | 12 | 82 |
+| neutral | 45 | 67 | 156 |
+| positive | 13 | 59 | 307 |
 
 ## 6. Error Analysis Preview
 
 1. True: `neutral`, Pred: `positive`, Confidence: 1.0
-   Text: 這個時間蠻有趣的(?
+   Text: 幾瓜好像沒有IG 哈哈哈可以去看立方IG的幾瓜精選~
 
 2. True: `neutral`, Pred: `positive`, Confidence: 1.0
-   Text: 越南其實很安全喔!
+   Text: 孕期會覺得薯條莫名好吃可以吃出人間美味感!而且還要麥當勞的,超奇怪
 
 3. True: `neutral`, Pred: `negative`, Confidence: 1.0
-   Text: 不客氣
+   Text: 是個忘記改的傻鼻⋯
 
 4. True: `negative`, Pred: `positive`, Confidence: 1.0
-   Text: IAN和Jeannie是否該 "跳出不要再一起拍片的舒適圈了"?????????????????????????????????????? 舉例來說:我想看全英文的電影~結果出現有中文的片段然後占了2/3~大家做何感想???????????? 我再舉一個例子:我跟我老公約會~結果出現第三者來當電燈泡~大家做何感想????????????????? 這頻道是DODOMEN不是DODOMEN AND WOMEN OKOKOKOKOKOKOKOKOKOKOKOKOKOKOK JENNIE可以自己搞一個頻道和PODCAST還是好好當幕後都行~真的可以減少不必要的出現~感恩感恩 我講不好聽的~其他工作人員都可以乖乖在幕後~為何要獨厚JENNIE一個人???????同家公司還要不平等對待!? 在沙咪位置做好該做的事很難?!好好想想吧~DODOMEN!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! 加油加油加油加油加油加油加油加油加油加油加油加油加油加油加油加油加油加油加油:") 這已經不是跳脫不跳脫舒適圈了~JENNIE已經給我感覺有點"鳩佔鵲巢"了!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! 忠言逆耳~真的大家一起討論和思考!!!!!!!如果只是單純要口水戰真的免了~感恩感恩:"> BTW~DO式圈的JENNIE出鏡率已經也算很高~到底為何主頻道還要有JENNIE????????!!!!!!!!!!!!!吼!!!!!!!!!!!!!
+   Text: 自由行去瑞士真心不推薦去少女峰,浪費錢浪費時間,只因為比較有名而已,有太多太多好看好玩的山峰可以去玩
 
-5. True: `negative`, Pred: `positive`, Confidence: 1.0
-   Text: @graceliu5955 現在也再罵阿哈哈哈哈
+5. True: `neutral`, Pred: `positive`, Confidence: 1.0
+   Text: 找到男朋友了嗎
 
 ## 7. Saved Artifacts
 

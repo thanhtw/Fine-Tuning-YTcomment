@@ -2,27 +2,114 @@
 
 ## Summary
 
-- Best macro F1: `hfl/chinese-roberta-wwm-ext (70/30)` (0.8145)
-- Best accuracy: `hfl/chinese-roberta-wwm-ext (70/30)` (0.8167)
+- Best macro F1: `RoBERTa` (0.7992)
+- Best accuracy: `RoBERTa` (0.8005)
 
 ## Comparison Table
 
 | Method | Type | Split Ratio | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted Precision | Weighted Recall | Weighted F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hfl/chinese-roberta-wwm-ext (70/30) | transformer | 70/30 | 0.8167 | 0.8152 | 0.8144 | 0.8145 | 0.8149 | 0.8167 | 0.8154 |
-| hfl/chinese-roberta-wwm-ext (80/20) | transformer | 80/20 | 0.8161 | 0.8156 | 0.8135 | 0.8142 | 0.8145 | 0.8161 | 0.8149 |
-| bert-base-chinese (70/30) | transformer | 70/30 | 0.8149 | 0.8129 | 0.8128 | 0.8127 | 0.8135 | 0.8149 | 0.814 |
-| bert-base-chinese (80/20) | transformer | 80/20 | 0.8099 | 0.8079 | 0.8088 | 0.8079 | 0.808 | 0.8099 | 0.8085 |
-| hfl/chinese-roberta-wwm-ext (60/40) | transformer | 60/40 | 0.809 | 0.8073 | 0.8049 | 0.8059 | 0.8076 | 0.809 | 0.8081 |
-| bert-base-chinese (60/40) | transformer | 60/40 | 0.8088 | 0.8064 | 0.8055 | 0.8057 | 0.8072 | 0.8088 | 0.8078 |
-| Corpus Lexicon Baseline | corpus | 80/20 | 0.5354 | 0.5123 | 0.4957 | 0.49 | 0.5119 | 0.5354 | 0.5084 |
+| RoBERTa | transformer | 80/20 | 0.8005 | 0.8002 | 0.7982 | 0.7992 | 0.8011 | 0.8005 | 0.8008 |
+| BERT | transformer | 80/20 | 0.799 | 0.7958 | 0.7977 | 0.7966 | 0.7978 | 0.799 | 0.7983 |
+| Baseline | corpus | 80/20 | 0.5584 | 0.5523 | 0.5164 | 0.5122 | 0.5481 | 0.5584 | 0.5296 |
 
 ## Report Folders
 
-- `hfl/chinese-roberta-wwm-ext (70/30)`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_70_30`
-- `hfl/chinese-roberta-wwm-ext (80/20)`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20`
-- `bert-base-chinese (70/30)`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_70_30`
-- `bert-base-chinese (80/20)`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20`
-- `hfl/chinese-roberta-wwm-ext (60/40)`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_60_40`
-- `bert-base-chinese (60/40)`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_60_40`
-- `Corpus Lexicon Baseline`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/corpus-lexicon-baseline`
+- `RoBERTa`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20`
+- `BERT`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/bert-base-chinese/ratio_80_20`
+- `Baseline`: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/corpus-lexicon-baseline`
+
+## Metric definitions
+
+For class c, precision = TP/(TP+FP), recall = TP/(TP+FN), and F1 = 2PR/(P+R).
+Macro F1 is the unweighted mean of class F1 scores. Weighted F1 is sum(n_c/N * F1_c), where n_c is the true class support.
+Weighted F1 emphasizes frequent classes; macro F1 gives each sentiment equal weight. Accuracy is the fraction of correct predictions.
+
+## Repeated-split statistics
+
+The main comparison CSV reports metrics calculated from pooled predictions across transformer splits. Nonlinear pooled F1 can differ from the mean split F1 below.
+Standard deviations below are sample standard deviations (ddof=1) across saved splits. A single evaluation has no estimated standard deviation (N/A).
+Repeated stratified 80/20 splits overlap and are not disjoint 10-fold cross-validation. No independent-sample confidence intervals or significance claims are made.
+
+| Method | Runs | Accuracy (mean ± SD) | Macro F1 (mean ± SD) | Weighted F1 (mean ± SD) |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 1 | 0.5584 (SD N/A) | 0.5122 (SD N/A) | 0.5296 (SD N/A) |
+| BERT | 12 | 0.7333 ± 0.2279 | 0.7310 ± 0.2270 | 0.7326 ± 0.2274 |
+| RoBERTa | 12 | 0.7345 ± 0.2288 | 0.7330 ± 0.2286 | 0.7345 ± 0.2289 |
+
+## Per-class results
+
+Transformer supports count evaluation appearances across repeated splits, not distinct comments.
+
+| Method | Class | Precision | Recall | F1 | Evaluation appearances |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Baseline | negative | 0.6081 | 0.4891 | 0.5422 | 184 |
+| Baseline | neutral | 0.4855 | 0.2500 | 0.3300 | 268 |
+| Baseline | positive | 0.5633 | 0.8100 | 0.6645 | 379 |
+| BERT | negative | 0.8271 | 0.8473 | 0.8370 | 1840 |
+| BERT | neutral | 0.7261 | 0.7004 | 0.7130 | 2680 |
+| BERT | positive | 0.8344 | 0.8454 | 0.8398 | 3790 |
+| RoBERTa | negative | 0.8434 | 0.8283 | 0.8358 | 1840 |
+| RoBERTa | neutral | 0.7170 | 0.7287 | 0.7228 | 2680 |
+| RoBERTa | positive | 0.8402 | 0.8377 | 0.8389 | 3790 |
+
+## Saved experimental settings
+
+### Baseline
+
+- Usable examples: 4154; train/test per run: 3323/831.
+- Class distribution: {"negative": 920, "neutral": 1338, "positive": 1896}.
+- Saved split seeds: see saved configuration.
+- data_path: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
+- max_length: `256`
+- batch_size: `8`
+- epochs: `10`
+- learning_rate: `2e-05`
+- weight_decay: `0.01`
+- seed: `42`
+- save_model_artifacts: `True`
+- corpus_positive_threshold: `0.05`
+- corpus_negative_threshold: `-0.05`
+
+### BERT
+
+- Usable examples: 4154; train/test per run: 3323/831.
+- Class distribution: {"negative": 920, "neutral": 1338, "positive": 1896}.
+- Saved split seeds: 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, , .
+- data_path: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
+- max_length: `256`
+- batch_size: `8`
+- epochs: `10`
+- learning_rate: `2e-05`
+- weight_decay: `0.01`
+- seed: `42`
+- save_model_artifacts: `True`
+- corpus_positive_threshold: `0.05`
+- corpus_negative_threshold: `-0.05`
+
+### RoBERTa
+
+- Usable examples: 4154; train/test per run: 3323/831.
+- Class distribution: {"negative": 920, "neutral": 1338, "positive": 1896}.
+- Saved split seeds: 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, , .
+- data_path: `/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx`
+- max_length: `256`
+- batch_size: `8`
+- epochs: `10`
+- learning_rate: `2e-05`
+- weight_decay: `0.01`
+- seed: `42`
+- save_model_artifacts: `True`
+- corpus_positive_threshold: `0.05`
+- corpus_negative_threshold: `-0.05`
+
+## Interpretation and publication limitations
+
+The lexicon baseline has a single held-out evaluation, while transformers have repeated-split evaluations; their uncertainty estimates are not directly comparable. Evaluate the baseline on the same repeated splits before making paired statistical comparisons.
+When saved model artifacts are enabled, the pipeline selects the best checkpoint by weighted F1 on the same split used for reported evaluation. These results therefore involve model selection on the evaluation set; an untouched test set or nested validation is needed for unbiased final testing.
+The report records saved settings rather than the current .env. Report hardware, library versions, annotation procedure/agreement, sampling and deduplication, and potential video/channel leakage separately; these are not established by these files.
+No statistical significance or publication readiness is implied by formatting. See each method's confusion matrix and misclassified examples for error analysis.
+
+## Figure captions
+
+Separate model_comparison_<metric>.pdf/png files show pooled evaluation metrics on the 80/20 setting (score range 0–1). No error bars are shown because split-level variability and pooled metrics are different summaries. Repeated-split means and SDs are given above.

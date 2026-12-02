@@ -1,21 +1,21 @@
 {
   "model_name": "hfl/chinese-roberta-wwm-ext (80/20, fold 3/10)",
-  "train_size": 4751,
-  "test_size": 1188,
+  "train_size": 3323,
+  "test_size": 831,
   "split_ratio_label": "80/20",
   "metrics": {
-    "eval_loss": 1.3783080577850342,
-    "eval_accuracy": 0.8148148148148148,
-    "eval_precision_weighted": 0.8142841090775172,
-    "eval_recall_weighted": 0.8148148148148148,
-    "eval_f1_weighted": 0.8145076024789749,
-    "eval_precision_macro": 0.8151276596464082,
-    "eval_recall_macro": 0.8135381648826762,
-    "eval_f1_macro": 0.8142953091114729,
-    "eval_support_total": 1188.0,
-    "eval_runtime": 1.0527,
-    "eval_samples_per_second": 1128.48,
-    "eval_steps_per_second": 141.535,
+    "eval_loss": 1.3724948167800903,
+    "eval_accuracy": 0.802647412755716,
+    "eval_precision_weighted": 0.8014436040930413,
+    "eval_recall_weighted": 0.802647412755716,
+    "eval_f1_weighted": 0.801916653787293,
+    "eval_precision_macro": 0.7977551724211792,
+    "eval_recall_macro": 0.7990205562756368,
+    "eval_f1_macro": 0.798251902407184,
+    "eval_support_total": 831.0,
+    "eval_runtime": 0.783,
+    "eval_samples_per_second": 1061.365,
+    "eval_steps_per_second": 132.83,
     "epoch": 10.0
   },
   "labels": {
@@ -24,56 +24,56 @@
     "2": "positive"
   },
   "dataset_summary": {
-    "total_examples": 5939,
-    "train_size": 4751,
-    "test_size": 1188,
+    "total_examples": 4154,
+    "train_size": 3323,
+    "test_size": 831,
     "split_ratio": {
       "train": 0.8,
       "test": 0.2
     },
     "label_distribution": {
       "all": {
-        "negative": 1327,
-        "neutral": 1886,
-        "positive": 2726
+        "negative": 920,
+        "neutral": 1338,
+        "positive": 1896
       },
       "train": {
-        "negative": 1061,
-        "neutral": 1509,
-        "positive": 2181
+        "negative": 736,
+        "neutral": 1070,
+        "positive": 1517
       },
       "test": {
-        "negative": 266,
-        "neutral": 377,
-        "positive": 545
+        "negative": 184,
+        "neutral": 268,
+        "positive": 379
       }
     },
     "text_length_characters": {
       "all": {
-        "count": 5939,
+        "count": 4154,
         "min": 1,
         "max": 3049,
-        "mean": 38.5553,
-        "median": 17
+        "mean": 39.6143,
+        "median": 17.0
       },
       "train": {
-        "count": 4751,
+        "count": 3323,
         "min": 1,
         "max": 3049,
-        "mean": 40.1972,
+        "mean": 38.5212,
         "median": 17
       },
       "test": {
-        "count": 1188,
+        "count": 831,
         "min": 1,
-        "max": 1131,
-        "mean": 31.9891,
-        "median": 17.0
+        "max": 3049,
+        "mean": 43.9856,
+        "median": 17
       }
     }
   },
   "config": {
-    "data_path": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment.xlsx",
+    "data_path": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/FinalYTcomment_70pct.xlsx",
     "corpus_path": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/Data/opinion_word_utf8.csv",
     "output_dir": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs",
     "models": [
@@ -87,9 +87,7 @@
     "weight_decay": 0.01,
     "test_size": 0.2,
     "test_sizes": [
-      0.2,
-      0.3,
-      0.4
+      0.2
     ],
     "cross_validation_folds": 10,
     "seed": 42,
@@ -99,57 +97,57 @@
     "openai_model_name": "gpt-5.4-nano-2026-03-17",
     "openai_temperature": 0.3,
     "openai_max_tokens": 100,
-    "save_model_artifacts": false
+    "save_model_artifacts": true
   },
   "token_length_summary": {
     "train": {
-      "count": 4751,
+      "count": 3323,
       "min": 3,
       "max": 256,
-      "mean": 31.4793,
+      "mean": 31.6202,
       "median": 18
     },
     "test": {
-      "count": 1188,
+      "count": 831,
       "min": 3,
       "max": 256,
-      "mean": 29.1616,
-      "median": 17.0
+      "mean": 30.917,
+      "median": 18
     }
   },
-  "best_checkpoint": null,
-  "best_metric": 0.8180702367963244,
+  "best_checkpoint": "/home/selab/Desktop/Thomas/Fine-Tuning-YTcomment/outputs/hfl__chinese-roberta-wwm-ext/ratio_80_20/fold_03/checkpoints/checkpoint-3744",
+  "best_metric": 0.801916653787293,
   "classification_report": {
     "negative": {
-      "precision": 0.8603773584905661,
-      "recall": 0.8571428571428571,
-      "f1-score": 0.8587570621468926,
-      "support": 266.0
+      "precision": 0.8191489361702128,
+      "recall": 0.8369565217391305,
+      "f1-score": 0.8279569892473119,
+      "support": 184.0
     },
     "neutral": {
-      "precision": 0.745945945945946,
-      "recall": 0.7320954907161804,
-      "f1-score": 0.7389558232931727,
-      "support": 377.0
+      "precision": 0.7325581395348837,
+      "recall": 0.7052238805970149,
+      "f1-score": 0.7186311787072244,
+      "support": 268.0
     },
     "positive": {
-      "precision": 0.8390596745027125,
-      "recall": 0.8513761467889909,
-      "f1-score": 0.8451730418943534,
-      "support": 545.0
+      "precision": 0.8415584415584415,
+      "recall": 0.8548812664907651,
+      "f1-score": 0.8481675392670157,
+      "support": 379.0
     },
-    "accuracy": 0.8148148148148148,
+    "accuracy": 0.802647412755716,
     "macro avg": {
-      "precision": 0.8151276596464082,
-      "recall": 0.8135381648826762,
-      "f1-score": 0.8142953091114729,
-      "support": 1188.0
+      "precision": 0.7977551724211792,
+      "recall": 0.7990205562756368,
+      "f1-score": 0.798251902407184,
+      "support": 831.0
     },
     "weighted avg": {
-      "precision": 0.8142841090775172,
-      "recall": 0.8148148148148148,
-      "f1-score": 0.8145076024789749,
-      "support": 1188.0
+      "precision": 0.8014436040930413,
+      "recall": 0.802647412755716,
+      "f1-score": 0.801916653787293,
+      "support": 831.0
     }
   }
 }

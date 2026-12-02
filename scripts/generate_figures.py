@@ -7,7 +7,7 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from ytcomment_finetune.comparison import load_saved_result
+from ytcomment_finetune.comparison import load_saved_result, save_model_comparison
 from ytcomment_finetune.visualization import generate_visualizations
 
 
@@ -30,25 +30,15 @@ def main() -> None:
 
     for folder_name, display_name in transformer_dirs:
         model_dir = output_dir / folder_name
-        ratio_dirs = sorted(path for path in model_dir.glob("ratio_*") if path.is_dir())
-        if ratio_dirs:
-            for ratio_dir in ratio_dirs:
-                metrics_path = ratio_dir / "metrics.json"
-                if not metrics_path.exists():
-                    continue
-                ratio_label = ratio_dir.name.removeprefix("ratio_").replace("_", "/").replace("p", ".")
-                results.append(
-                    load_saved_result(
-                        ratio_dir,
-                        f"{display_name} ({ratio_label})",
-                        "transformer",
-                    )
-                )
-            continue
+        ratio_dir = model_dir / "ratio_80_20"
+        if (ratio_dir / "metrics.json").exists():
+            results.append(load_saved_result(ratio_dir, display_name, "transformer"))
+        elif (model_dir / "metrics.json").exists():
+            result = load_saved_result(model_dir, display_name, "transformer")
+            if abs(result["test_ratio"] - 0.2) < 1e-9:
+                results.append(result)
 
-        metrics_path = model_dir / "metrics.json"
-        if metrics_path.exists():
-            results.append(load_saved_result(model_dir, display_name, "transformer"))
+    save_model_comparison(output_dir, results)
 
     generate_visualizations(output_dir, results)
     print(f"Saved figures under: {output_dir / 'figures'}")
