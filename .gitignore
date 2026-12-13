@@ -19,3 +19,8 @@ outputs/roberta_raw_all_channels_predictions.csv
 outputs/bert_raw_all_channels_predictions.csv
 outputs/hfl__chinese-roberta-wwm-ext_channel_sentiment_comparison.csv
 outputs/hfl__chinese-roberta-wwm-ext_raw_all_channels_predictions.csv
+
+# Large generated datasets and row-level inference outputs stay local.
+Data/raw_all_channels_70pct.csv
+outputs/roberta_70pct/comment_predictions.csv
+outputs/roberta_70pct/*.tmp.csv
